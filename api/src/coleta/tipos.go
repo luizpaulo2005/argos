@@ -91,7 +91,7 @@ type Inventario struct {
 // Comando do painel que a api devolve na resposta das métricas (agente 0.5.0+)
 type Comando struct {
 	ID   string `json:"id"`
-	Tipo string `json:"tipo" enum:"desligar,reiniciar,atualizar"`
+	Tipo string `json:"tipo" enum:"desligar,reiniciar,atualizar,reiniciar-agente"`
 }
 
 type RespostaMetricas struct {

@@ -16,7 +16,12 @@ func trocarExecutavel(executavel, novo string) error {
 		os.Rename(antigo, executavel)
 		return err
 	}
+	return reiniciarProcesso()
+}
 
+// reiniciarProcesso encerra com erro; o Windows sobe o serviço de novo em 5s
+// (OnFailure=restart, definido ao instalar)
+func reiniciarProcesso() error {
 	os.Exit(1)
 	return nil
 }

@@ -17,10 +17,18 @@ import (
 // primeira versão do agente que executa comandos
 const versaoComandos = "0.5.0"
 
+// versão mínima do agente para cada comando (o web repete em comandos.tsx)
+var versaoMinima = map[string]string{
+	"desligar":         versaoComandos,
+	"reiniciar":        versaoComandos,
+	"atualizar":        versaoComandos,
+	"reiniciar-agente": "0.6.0",
+}
+
 type enviarComandoInput struct {
 	ID   string `path:"id" format:"uuid"`
 	Body struct {
-		Tipo string `json:"tipo" enum:"desligar,reiniciar,atualizar"`
+		Tipo string `json:"tipo" enum:"desligar,reiniciar,atualizar,reiniciar-agente"`
 	}
 }
 
@@ -31,7 +39,7 @@ func enviarComando(api huma.API) {
 		Path:          "/dispositivo/{id}/comando",
 		Tags:          []string{"dispositivo"},
 		Summary:       "Enviar comando",
-		Description:   "O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora",
+		Description:   "O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora; reiniciar-agente reinicia só o serviço",
 		DefaultStatus: http.StatusNoContent,
 		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
 	}, func(ctx context.Context, input *enviarComandoInput) (*struct{}, error) {
@@ -47,8 +55,8 @@ func enviarComando(api huma.API) {
 		if !dispositivo.Online {
 			return nil, huma.Error400BadRequest("O dispositivo está offline.")
 		}
-		if !versaoAtende(dispositivo.VersaoAgente, versaoComandos) {
-			return nil, huma.Error400BadRequest("Agente " + dispositivo.VersaoAgente + " não executa comandos; aguarde a atualização automática (até 1h).")
+		if !versaoAtende(dispositivo.VersaoAgente, versaoMinima[input.Body.Tipo]) {
+			return nil, huma.Error400BadRequest("Agente " + dispositivo.VersaoAgente + " não executa este comando; aguarde a atualização automática (até 1h).")
 		}
 
 		usuario := middlewares.Usuario(ctx)

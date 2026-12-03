@@ -86,6 +86,7 @@ const useDispositivos = () => {
         desligar: 'O dispositivo desliga em até 1 minuto e meio.',
         reiniciar: 'O dispositivo reinicia em até 1 minuto e meio.',
         atualizar: 'O agente confere a atualização em até 30 segundos.',
+        'reiniciar-agente': 'O agente reinicia em até 30 segundos.',
       }
       toast.success(mensagens[tipo])
     },

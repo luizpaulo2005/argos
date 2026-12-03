@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2, Power, RefreshCw, RotateCw } from 'lucide-react'
+import { Loader2, Power, RefreshCw, RotateCcw, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -25,8 +25,13 @@ type ComandosProps = {
   }
 }
 
-// mesma versão mínima da api (versaoComandos em enviar-comando.go)
-const VERSAO_COMANDOS = '0.5.0'
+// mesmas versões mínimas da api (versaoMinima em enviar-comando.go)
+const VERSAO_MINIMA: Record<TipoComando, string> = {
+  desligar: '0.5.0',
+  reiniciar: '0.5.0',
+  atualizar: '0.5.0',
+  'reiniciar-agente': '0.6.0',
+}
 
 // compara "x.y.z" número a número ("0.10.0" >= "0.5.0")
 const versaoAtende = (versao: string, minima: string) => {
@@ -63,7 +68,10 @@ const Comandos = ({ dispositivo }: ComandosProps) => {
   }
 
   // agente antigo ignora comandos; chega à versão nova sozinho em até 1h
-  if (!versaoAtende(dispositivo.versaoAgente, VERSAO_COMANDOS)) {
+  const suporta = (tipo: TipoComando) =>
+    versaoAtende(dispositivo.versaoAgente, VERSAO_MINIMA[tipo])
+
+  if (!suporta('atualizar')) {
     return (
       <p className="text-muted-foreground text-xs">
         Agente {dispositivo.versaoAgente} não recebe comandos; atualiza sozinho
@@ -86,6 +94,17 @@ const Comandos = ({ dispositivo }: ComandosProps) => {
         <RefreshCw className="size-4" />
         Atualizar agente
       </Button>
+      {suporta('reiniciar-agente') && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => enviar('reiniciar-agente')}
+          disabled={desabilitado}
+        >
+          <RotateCcw className="size-4" />
+          Reiniciar agente
+        </Button>
+      )}
       <Button
         variant="outline"
         size="sm"

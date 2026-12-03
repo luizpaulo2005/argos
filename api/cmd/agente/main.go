@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	versao    = "0.5.1"
+	versao    = "0.6.0"
 	intervalo = 30 * time.Second
 	// hardware muda pouco: inventário ao iniciar e depois a cada 6h
 	intervaloInventario = 6 * time.Hour
@@ -164,11 +164,19 @@ func (p *programa) executar() {
 
 		// comando do painel, entregue na resposta da coleta
 		if comando != nil {
-			if comando.Tipo == "atualizar" {
+			switch comando.Tipo {
+			case "atualizar":
 				// zera o relógio: a verificação de atualização logo abaixo roda agora
 				ultimaAtualizacao = time.Time{}
-			} else if err := executarComando(comando.Tipo); err != nil {
-				log.Printf("falha ao executar %s: %v", comando.Tipo, err)
+			case "reiniciar-agente":
+				log.Printf("reiniciando o agente a pedido do painel")
+				if err := reiniciarProcesso(); err != nil {
+					log.Printf("falha ao reiniciar o agente: %v", err)
+				}
+			default:
+				if err := executarComando(comando.Tipo); err != nil {
+					log.Printf("falha ao executar %s: %v", comando.Tipo, err)
+				}
 			}
 		}
 

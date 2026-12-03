@@ -15,5 +15,15 @@ func trocarExecutavel(executavel, novo string) error {
 	if err := os.Rename(novo, executavel); err != nil {
 		return err
 	}
+	return reiniciarProcesso()
+}
+
+// reiniciarProcesso troca o processo por uma nova execução do mesmo arquivo,
+// mantendo o PID (systemd/launchd não percebem)
+func reiniciarProcesso() error {
+	executavel, err := os.Executable()
+	if err != nil {
+		return err
+	}
 	return syscall.Exec(executavel, os.Args, os.Environ())
 }

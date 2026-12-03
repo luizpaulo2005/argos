@@ -220,7 +220,7 @@ export interface paths {
         put?: never;
         /**
          * Enviar comando
-         * @description O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora
+         * @description O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora; reiniciar-agente reinicia só o serviço
          */
         post: operations["enviar-comando"];
         delete?: never;
@@ -354,7 +354,7 @@ export interface components {
         Comando: {
             id: string;
             /** @enum {string} */
-            tipo: "desligar" | "reiniciar" | "atualizar";
+            tipo: "desligar" | "reiniciar" | "atualizar" | "reiniciar-agente";
         };
         Disco: {
             /** @description Ponto de montagem (/, C:) */
@@ -391,7 +391,7 @@ export interface components {
              */
             readonly $schema?: string;
             /** @enum {string} */
-            tipo: "desligar" | "reiniciar" | "atualizar";
+            tipo: "desligar" | "reiniciar" | "atualizar" | "reiniciar-agente";
         };
         ErroApi: {
             /**
