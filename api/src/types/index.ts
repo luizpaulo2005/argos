@@ -84,6 +84,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/alerta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter alertas
+         * @description Os 200 alertas mais recentes; resolvidoEm nulo = ainda ativo
+         */
+        get: operations["obter-alertas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerta/regra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter regras de alerta
+         * @description Limites globais (offline, cpu, memoria, disco), valem para todos os dispositivos
+         */
+        get: operations["obter-regras-alerta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerta/regra/{tipo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Atualizar regra de alerta */
+        put: operations["atualizar-regra-alerta"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dispositivo": {
         parameters: {
             query?: never;
@@ -191,6 +248,25 @@ export interface components {
              * @description Segundos desde o boot
              */
             uptime: number;
+        };
+        AtualizarRegraAlertaInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AtualizarRegraAlertaInputBody.json
+             */
+            readonly $schema?: string;
+            ativo: boolean;
+            /**
+             * Format: double
+             * @description Percentual (ignorado no offline)
+             */
+            limite: number;
+            /**
+             * Format: int32
+             * @description Tempo contínuo na condição (ignorado no disco)
+             */
+            minutos: number;
         };
         CadastrarAgenteInputBody: {
             /**
@@ -305,6 +381,19 @@ export interface components {
             /** @description Resolução nativa, ex: 1920x1080 (vazio no Windows) */
             resolucao: string;
         };
+        ObterAlertasRow: {
+            alvo: string;
+            dispositivoId: string;
+            dispositivoNome: string;
+            id: string;
+            /** Format: date-time */
+            iniciadoEm: string;
+            /** Format: date-time */
+            resolvidoEm: string | null;
+            tipo: string;
+            /** Format: double */
+            valor: number;
+        };
         ObterComandoInstalacaoOutputBody: {
             /**
              * Format: uri
@@ -401,6 +490,16 @@ export interface components {
              * @description Núcleos lógicos
              */
             threads: number;
+        };
+        RegraAlerta: {
+            ativo: boolean;
+            /** Format: double */
+            limite: number;
+            /** Format: int32 */
+            minutos: number;
+            tipo: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         Sistema: {
             arquitetura: string;
@@ -531,6 +630,100 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Amostra"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "obter-alertas": {
+        parameters: {
+            query?: {
+                /** @description Só os alertas ainda não resolvidos */
+                somenteAtivos?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObterAlertasRow"][] | null;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "obter-regras-alerta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegraAlerta"][] | null;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "atualizar-regra-alerta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "offline" | "cpu" | "memoria" | "disco";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtualizarRegraAlertaInputBody"];
             };
         };
         responses: {

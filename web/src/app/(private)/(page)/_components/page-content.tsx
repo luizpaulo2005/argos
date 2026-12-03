@@ -1,6 +1,6 @@
 'use client'
 
-import { type LucideIcon, Monitor, Wifi, WifiOff } from 'lucide-react'
+import { Bell, type LucideIcon, Monitor, Wifi, WifiOff } from 'lucide-react'
 import Link from 'next/link'
 
 import { LoadingState } from '@/components/loading-state'
@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { useAlertas } from '@/hooks/use-alertas'
 import { useDispositivos } from '@/hooks/use-dispositivos'
 import { formatarPorcentagem, formatarTempoRelativo } from '@/lib/formatar'
 
@@ -38,6 +39,8 @@ const Resumo = ({ titulo, valor, icone: Icone }: ResumoProps) => {
 const PageContent = () => {
   const { list } = useDispositivos()
   const { data: dispositivos = [], error, isLoading } = list()
+  const { list: listAlertas } = useAlertas()
+  const { data: alertasAtivos = [] } = listAlertas(true)
 
   if (isLoading) {
     return <LoadingState message="Carregando resumo..." />
@@ -69,7 +72,7 @@ const PageContent = () => {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Resumo
           titulo="Dispositivos"
           valor={dispositivos.length}
@@ -77,6 +80,11 @@ const PageContent = () => {
         />
         <Resumo titulo="Online" valor={online.length} icone={Wifi} />
         <Resumo titulo="Offline" valor={offline.length} icone={WifiOff} />
+        <Resumo
+          titulo="Alertas ativos"
+          valor={alertasAtivos.length}
+          icone={Bell}
+        />
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">

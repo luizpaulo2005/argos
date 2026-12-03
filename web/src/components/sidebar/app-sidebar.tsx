@@ -1,6 +1,6 @@
 'use client'
 
-import { Home, Monitor } from 'lucide-react'
+import { Bell, Home, Monitor } from 'lucide-react'
 
 import {
   Sidebar,
@@ -26,6 +26,7 @@ const AppSidebar = () => {
               icon={Monitor}
               label="Dispositivos"
             />
+            <SidebarMenuItemSimple href="/alerta" icon={Bell} label="Alertas" />
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

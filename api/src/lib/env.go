@@ -16,6 +16,8 @@ type Ambiente struct {
 	BetterAuthSecret string
 	AgentEnrollToken string
 	ApiPublicURL     string
+	TelegramBotToken string
+	TelegramChatID   string
 }
 
 // Env equivale ao `env` de src/lib/env.ts: preenchido uma vez na inicialização
@@ -33,6 +35,9 @@ func CarregarEnv() {
 		BetterAuthSecret: obrigatoria("BETTER_AUTH_SECRET"),
 		AgentEnrollToken: obrigatoria("AGENT_ENROLL_TOKEN"),
 		ApiPublicURL:     strings.TrimRight(obrigatoria("API_PUBLIC_URL"), "/"),
+		// sem as duas, os alertas aparecem só no painel
+		TelegramBotToken: os.Getenv("TELEGRAM_BOT_TOKEN"),
+		TelegramChatID:   os.Getenv("TELEGRAM_CHAT_ID"),
 	}
 
 	if len(Env.AgentEnrollToken) < 32 {

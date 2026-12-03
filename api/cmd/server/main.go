@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 
+	"argos/src/alerta"
 	"argos/src/db"
 	servidor "argos/src/http"
 	"argos/src/lib"
@@ -40,6 +41,7 @@ func main() {
 		}
 		defer pool.Close()
 
+		go alerta.Iniciar()
 		log.Fatal(servidor.Iniciar())
 
 	default:

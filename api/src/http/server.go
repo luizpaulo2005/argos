@@ -11,6 +11,7 @@ import (
 
 	"argos/src/http/middlewares"
 	"argos/src/http/routes/agente"
+	"argos/src/http/routes/alerta"
 	"argos/src/http/routes/dispositivo"
 	"argos/src/lib"
 )
@@ -30,6 +31,7 @@ func novaApi(mux *http.ServeMux) huma.API {
 	api := humago.New(mux, config)
 
 	agente.Rotas(api)
+	alerta.Rotas(api)
 	dispositivo.Rotas(api)
 
 	return api

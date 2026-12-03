@@ -1,3 +1,4 @@
+import type { operations } from '@argos/api/types'
 import ky, { isHTTPError } from 'ky'
 
 import { env } from './env'
@@ -43,4 +44,13 @@ const api = ky.create({
   },
 })
 
-export { api, apiUrl }
+// corpo da resposta 200 de uma operação do contrato OpenAPI da api
+type Resposta<T extends keyof operations> = NonNullable<
+  operations[T]['responses'] extends {
+    200: { content: { 'application/json': infer R } }
+  }
+    ? R
+    : never
+>
+
+export { api, apiUrl, type Resposta }

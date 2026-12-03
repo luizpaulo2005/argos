@@ -26,6 +26,16 @@ type Account struct {
 	UpdatedAt             time.Time  `json:"updatedAt"`
 }
 
+type Alerta struct {
+	ID            string     `json:"id"`
+	DispositivoId string     `json:"dispositivoId"`
+	Tipo          string     `json:"tipo"`
+	Alvo          string     `json:"alvo"`
+	Valor         float64    `json:"valor"`
+	IniciadoEm    time.Time  `json:"iniciadoEm"`
+	ResolvidoEm   *time.Time `json:"resolvidoEm"`
+}
+
 type Dispositivo struct {
 	ID            string             `json:"id"`
 	Nome          string             `json:"nome"`
@@ -61,6 +71,14 @@ type Metrica struct {
 	SwapTotal        int64     `json:"swapTotal"`
 	RedeRecebidosBps int64     `json:"redeRecebidosBps"`
 	RedeEnviadosBps  int64     `json:"redeEnviadosBps"`
+}
+
+type RegraAlerta struct {
+	Tipo      string    `json:"tipo"`
+	Limite    float64   `json:"limite"`
+	Minutos   int32     `json:"minutos"`
+	Ativo     bool      `json:"ativo"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 type Session struct {

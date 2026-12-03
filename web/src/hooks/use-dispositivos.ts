@@ -7,16 +7,9 @@ import {
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { api } from '@/lib/api'
+import { api, type Resposta } from '@/lib/api'
 
 // tipos tirados do contrato OpenAPI da api (pnpm --filter @argos/api types)
-type Resposta<T extends keyof operations> = NonNullable<
-  operations[T]['responses'] extends {
-    200: { content: { 'application/json': infer R } }
-  }
-    ? R
-    : never
->
 
 type Dispositivo = Resposta<'obter-dispositivos'>[number]
 type DetalheDispositivo = Resposta<'obter-dispositivo'>
