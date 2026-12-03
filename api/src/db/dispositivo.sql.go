@@ -13,7 +13,11 @@ import (
 )
 
 const atualizarDispositivo = `-- name: AtualizarDispositivo :one
-UPDATE dispositivo SET
+WITH anterior AS (
+  SELECT atual.id, atual."versaoAgente" FROM dispositivo atual
+  WHERE atual."tokenHash" = $1
+)
+UPDATE dispositivo d SET
   hostname = $2,
   ip = $3,
   sistema = $4,
@@ -30,8 +34,9 @@ UPDATE dispositivo SET
   "temperaturaCpu" = $15,
   "ultimoContato" = now(),
   "updatedAt" = now()
-WHERE "tokenHash" = $1
-RETURNING id
+FROM anterior
+WHERE d.id = anterior.id
+RETURNING d.id, d.nome, anterior."versaoAgente" AS "versaoAnterior"
 `
 
 type AtualizarDispositivoParams struct {
@@ -52,8 +57,15 @@ type AtualizarDispositivoParams struct {
 	TemperaturaCpu *float64       `json:"temperaturaCpu"`
 }
 
+type AtualizarDispositivoRow struct {
+	ID             string `json:"id"`
+	Nome           string `json:"nome"`
+	VersaoAnterior string `json:"versaoAnterior"`
+}
+
 // Chamado a cada coleta: renova o último contato e guarda o retrato mais recente
-func (q *Queries) AtualizarDispositivo(ctx context.Context, arg AtualizarDispositivoParams) (string, error) {
+// versaoAnterior: o CTE lê antes do UPDATE, para detectar agente atualizado
+func (q *Queries) AtualizarDispositivo(ctx context.Context, arg AtualizarDispositivoParams) (AtualizarDispositivoRow, error) {
 	row := q.db.QueryRow(ctx, atualizarDispositivo,
 		arg.TokenHash,
 		arg.Hostname,
@@ -71,9 +83,9 @@ func (q *Queries) AtualizarDispositivo(ctx context.Context, arg AtualizarDisposi
 		arg.Discos,
 		arg.TemperaturaCpu,
 	)
-	var id string
-	err := row.Scan(&id)
-	return id, err
+	var i AtualizarDispositivoRow
+	err := row.Scan(&i.ID, &i.Nome, &i.VersaoAnterior)
+	return i, err
 }
 
 const atualizarInventario = `-- name: AtualizarInventario :execrows
@@ -258,16 +270,16 @@ func (q *Queries) ObterDispositivos(ctx context.Context) ([]ObterDispositivosRow
 	return items, nil
 }
 
-const removerDispositivo = `-- name: RemoverDispositivo :execrows
-DELETE FROM dispositivo WHERE id = $1
+const removerDispositivo = `-- name: RemoverDispositivo :one
+DELETE FROM dispositivo WHERE id = $1 RETURNING nome
 `
 
-func (q *Queries) RemoverDispositivo(ctx context.Context, id string) (int64, error) {
-	result, err := q.db.Exec(ctx, removerDispositivo, id)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected(), nil
+// devolve o nome para o evento de remoção
+func (q *Queries) RemoverDispositivo(ctx context.Context, id string) (string, error) {
+	row := q.db.QueryRow(ctx, removerDispositivo, id)
+	var nome string
+	err := row.Scan(&nome)
+	return nome, err
 }
 
 const renomearDispositivo = `-- name: RenomearDispositivo :execrows

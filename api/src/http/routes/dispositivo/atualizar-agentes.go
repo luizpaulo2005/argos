@@ -2,11 +2,13 @@ package dispositivo
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
 
 	"argos/src/db"
+	"argos/src/evento"
 	"argos/src/http/middlewares"
 )
 
@@ -42,12 +44,18 @@ func atualizarAgentes(api huma.API) {
 			err := db.Q.CriarComando(ctx, db.CriarComandoParams{
 				DispositivoId: dispositivo.ID,
 				Tipo:          "atualizar",
-				SolicitadoPor: &usuario,
+				SolicitadoPor: &usuario.ID,
 			})
 			if err != nil {
 				return nil, err
 			}
 			resposta.Body.Enviados++
+		}
+
+		// um evento só para o lote, não um por máquina
+		if resposta.Body.Enviados > 0 {
+			alvo := fmt.Sprintf("%d agente(s)", resposta.Body.Enviados)
+			evento.Registrar(ctx, evento.Comando, nil, alvo, &usuario.Nome, "atualizar")
 		}
 		return resposta, nil
 	})

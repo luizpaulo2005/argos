@@ -249,6 +249,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/evento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter eventos
+         * @description Os 200 eventos mais recentes: cadastros, remoções, comandos e atualizações de agente
+         */
+        get: operations["obter-eventos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evento/regra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter regras de evento
+         * @description Quais tipos de evento são avisados no Telegram (o histórico grava todos)
+         */
+        get: operations["obter-regras-evento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/evento/regra/{tipo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Atualizar regra de evento */
+        put: operations["atualizar-regra-evento"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -334,6 +391,16 @@ export interface components {
              * @description Tempo contínuo na condição (ignorado no disco)
              */
             minutos: number;
+        };
+        AtualizarRegraEventoInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AtualizarRegraEventoInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Avisar no Telegram */
+            ativo: boolean;
         };
         CadastrarAgenteInputBody: {
             /**
@@ -545,6 +612,16 @@ export interface components {
             ultimoContato: string;
             versaoAgente: string;
         };
+        ObterEventosRow: {
+            /** Format: date-time */
+            createdAt: string;
+            detalhe: string;
+            dispositivoId: string | null;
+            dispositivoNome: string;
+            id: string;
+            tipo: string;
+            usuarioNome: string | null;
+        };
         ObterMetricasRow: {
             /** Format: double */
             cpuUso: number;
@@ -586,6 +663,12 @@ export interface components {
             limite: number;
             /** Format: int32 */
             minutos: number;
+            tipo: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RegraEvento: {
+            ativo: boolean;
             tipo: string;
             /** Format: date-time */
             updatedAt: string;
@@ -1060,6 +1143,97 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ObterMetricasRow"][] | null;
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "obter-eventos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObterEventosRow"][] | null;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "obter-regras-evento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegraEvento"][] | null;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "atualizar-regra-evento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tipo: "dispositivo-cadastrado" | "dispositivo-removido" | "comando-enviado" | "agente-atualizado";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtualizarRegraEventoInputBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

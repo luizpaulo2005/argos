@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"argos/src/db"
+	"argos/src/evento"
 	"argos/src/http/middlewares"
 )
 
@@ -60,11 +61,17 @@ func enviarComando(api huma.API) {
 		}
 
 		usuario := middlewares.Usuario(ctx)
-		return nil, db.Q.CriarComando(ctx, db.CriarComandoParams{
+		err = db.Q.CriarComando(ctx, db.CriarComandoParams{
 			DispositivoId: input.ID,
 			Tipo:          input.Body.Tipo,
-			SolicitadoPor: &usuario,
+			SolicitadoPor: &usuario.ID,
 		})
+		if err != nil {
+			return nil, err
+		}
+
+		evento.Registrar(ctx, evento.Comando, &input.ID, dispositivo.Nome, &usuario.Nome, input.Body.Tipo)
+		return nil, nil
 	})
 }
 

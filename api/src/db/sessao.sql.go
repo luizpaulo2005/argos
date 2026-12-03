@@ -10,13 +10,20 @@ import (
 )
 
 const obterSessao = `-- name: ObterSessao :one
-SELECT "userId" FROM session
-WHERE token = $1 AND "expiresAt" > now()
+SELECT s."userId", u.name
+FROM session s
+JOIN "user" u ON u.id = s."userId"
+WHERE s.token = $1 AND s."expiresAt" > now()
 `
 
-func (q *Queries) ObterSessao(ctx context.Context, token string) (string, error) {
+type ObterSessaoRow struct {
+	UserId string `json:"userId"`
+	Name   string `json:"name"`
+}
+
+func (q *Queries) ObterSessao(ctx context.Context, token string) (ObterSessaoRow, error) {
 	row := q.db.QueryRow(ctx, obterSessao, token)
-	var userId string
-	err := row.Scan(&userId)
-	return userId, err
+	var i ObterSessaoRow
+	err := row.Scan(&i.UserId, &i.Name)
+	return i, err
 }

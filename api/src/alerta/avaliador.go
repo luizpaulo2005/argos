@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"argos/src/db"
+	"argos/src/evento"
 )
 
 // mesmo intervalo de coleta do agente: avaliar mais rápido não traz dado novo
@@ -161,7 +162,12 @@ func avaliar(ctx context.Context) error {
 		}
 	}
 
-	notificar(mensagens)
+	// eventos (cadastro, comandos, atualizações) saem na mesma mensagem
+	eventos, err := evento.Pendentes(ctx)
+	if err != nil {
+		log.Printf("falha ao ler eventos: %v", err)
+	}
+	notificar(append(mensagens, eventos...))
 	return nil
 }
 

@@ -13,6 +13,7 @@ import (
 	"argos/src/http/routes/agente"
 	"argos/src/http/routes/alerta"
 	"argos/src/http/routes/dispositivo"
+	"argos/src/http/routes/evento"
 	"argos/src/lib"
 )
 
@@ -34,6 +35,7 @@ func novaApi(mux *http.ServeMux) huma.API {
 	mux.HandleFunc("GET /agente/download/{arquivo}", agente.BaixarAgente)
 	alerta.Rotas(api)
 	dispositivo.Rotas(api)
+	evento.Rotas(api)
 
 	return api
 }

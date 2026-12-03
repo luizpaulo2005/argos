@@ -71,6 +71,17 @@ type Dispositivo struct {
 	TemperaturaCpu *float64           `json:"temperaturaCpu"`
 }
 
+type Evento struct {
+	ID              string     `json:"id"`
+	Tipo            string     `json:"tipo"`
+	DispositivoId   *string    `json:"dispositivoId"`
+	DispositivoNome string     `json:"dispositivoNome"`
+	UsuarioNome     *string    `json:"usuarioNome"`
+	Detalhe         string     `json:"detalhe"`
+	NotificadoEm    *time.Time `json:"notificadoEm"`
+	CreatedAt       time.Time  `json:"createdAt"`
+}
+
 type Metrica struct {
 	DispositivoId    string    `json:"dispositivoId"`
 	ColetadoEm       time.Time `json:"coletadoEm"`
@@ -89,6 +100,12 @@ type RegraAlerta struct {
 	Tipo      string    `json:"tipo"`
 	Limite    float64   `json:"limite"`
 	Minutos   int32     `json:"minutos"`
+	Ativo     bool      `json:"ativo"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+type RegraEvento struct {
+	Tipo      string    `json:"tipo"`
 	Ativo     bool      `json:"ativo"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }

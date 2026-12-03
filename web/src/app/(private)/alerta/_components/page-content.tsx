@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAlertas } from '@/hooks/use-alertas'
 
 import { columns } from './columns'
+import { EventosTelegram } from './eventos-telegram'
 import { Regras } from './regras'
 
 const PageContent = () => {
@@ -62,6 +63,7 @@ const PageContent = () => {
       </DataTable>
 
       <Regras />
+      <EventosTelegram />
     </main>
   )
 }

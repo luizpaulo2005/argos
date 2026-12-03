@@ -6,8 +6,13 @@ INSERT INTO dispositivo (
 RETURNING id;
 
 -- Chamado a cada coleta: renova o último contato e guarda o retrato mais recente
+-- versaoAnterior: o CTE lê antes do UPDATE, para detectar agente atualizado
 -- name: AtualizarDispositivo :one
-UPDATE dispositivo SET
+WITH anterior AS (
+  SELECT atual.id, atual."versaoAgente" FROM dispositivo atual
+  WHERE atual."tokenHash" = $1
+)
+UPDATE dispositivo d SET
   hostname = $2,
   ip = $3,
   sistema = $4,
@@ -24,8 +29,9 @@ UPDATE dispositivo SET
   "temperaturaCpu" = $15,
   "ultimoContato" = now(),
   "updatedAt" = now()
-WHERE "tokenHash" = $1
-RETURNING id;
+FROM anterior
+WHERE d.id = anterior.id
+RETURNING d.id, d.nome, anterior."versaoAgente" AS "versaoAnterior";
 
 -- name: ObterDispositivos :many
 SELECT
@@ -51,8 +57,9 @@ UPDATE dispositivo SET
   "updatedAt" = now()
 WHERE "tokenHash" = $1;
 
--- name: RemoverDispositivo :execrows
-DELETE FROM dispositivo WHERE id = $1;
+-- devolve o nome para o evento de remoção
+-- name: RemoverDispositivo :one
+DELETE FROM dispositivo WHERE id = $1 RETURNING nome;
 
 -- nome amigável dado no painel (ex: "PC do João"); o hostname segue vindo do agente
 -- name: RenomearDispositivo :execrows

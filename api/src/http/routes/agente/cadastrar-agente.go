@@ -10,6 +10,7 @@ import (
 
 	"argos/src/coleta"
 	"argos/src/db"
+	"argos/src/evento"
 	"argos/src/lib"
 )
 
@@ -44,7 +45,7 @@ func cadastrarAgente(api huma.API) {
 		token := rand.Text()
 		sistema := input.Body.Sistema
 
-		_, err := db.Q.CriarDispositivo(ctx, db.CriarDispositivoParams{
+		id, err := db.Q.CriarDispositivo(ctx, db.CriarDispositivoParams{
 			Nome:          sistema.Hostname,
 			Hostname:      sistema.Hostname,
 			Ip:            sistema.IP,
@@ -59,6 +60,7 @@ func cadastrarAgente(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
+		evento.Registrar(ctx, evento.Cadastrado, &id, sistema.Hostname, nil, sistema.Plataforma+" · "+sistema.IP)
 
 		resposta := &cadastrarAgenteOutput{}
 		resposta.Body.Token = token

@@ -23,7 +23,7 @@ func Auth(api huma.API) func(huma.Context, func(huma.Context)) {
 			return
 		}
 
-		usuario, err := db.Q.ObterSessao(ctx.Context(), token)
+		sessao, err := db.Q.ObterSessao(ctx.Context(), token)
 		if errors.Is(err, pgx.ErrNoRows) {
 			huma.WriteErr(api, ctx, http.StatusUnauthorized, "Sessão expirada.")
 			return
@@ -33,14 +33,20 @@ func Auth(api huma.API) func(huma.Context, func(huma.Context)) {
 			return
 		}
 
+		usuario := UsuarioLogado{ID: sessao.UserId, Nome: sessao.Name}
 		proximo(huma.WithValue(ctx, chaveUsuario{}, usuario))
 	}
 }
 
 type chaveUsuario struct{}
 
-// Usuario devolve o id do usuário logado (rotas com o middleware Auth)
-func Usuario(ctx context.Context) string {
-	usuario, _ := ctx.Value(chaveUsuario{}).(string)
+type UsuarioLogado struct {
+	ID   string
+	Nome string
+}
+
+// Usuario devolve o usuário logado (rotas com o middleware Auth)
+func Usuario(ctx context.Context) UsuarioLogado {
+	usuario, _ := ctx.Value(chaveUsuario{}).(UsuarioLogado)
 	return usuario
 }

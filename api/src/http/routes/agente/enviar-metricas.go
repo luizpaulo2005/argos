@@ -10,6 +10,7 @@ import (
 
 	"argos/src/coleta"
 	"argos/src/db"
+	"argos/src/evento"
 )
 
 type enviarMetricasOutput struct {
@@ -45,7 +46,7 @@ func enviarMetricas(api huma.API) {
 			temperatura = &amostra.TemperaturaCpu
 		}
 
-		id, err := db.Q.AtualizarDispositivo(ctx, db.AtualizarDispositivoParams{
+		dispositivo, err := db.Q.AtualizarDispositivo(ctx, db.AtualizarDispositivoParams{
 			TokenHash:      tokenHash,
 			Hostname:       sistema.Hostname,
 			Ip:             sistema.IP,
@@ -67,6 +68,11 @@ func enviarMetricas(api huma.API) {
 		}
 		if err != nil {
 			return nil, err
+		}
+
+		id := dispositivo.ID
+		if dispositivo.VersaoAnterior != sistema.VersaoAgente {
+			evento.Registrar(ctx, evento.Atualizado, &id, dispositivo.Nome, nil, dispositivo.VersaoAnterior+" → "+sistema.VersaoAgente)
 		}
 
 		err = db.Q.InserirMetrica(ctx, db.InserirMetricaParams{

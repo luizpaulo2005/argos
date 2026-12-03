@@ -2,11 +2,14 @@ package dispositivo
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/jackc/pgx/v5"
 
 	"argos/src/db"
+	"argos/src/evento"
 	"argos/src/http/middlewares"
 )
 
@@ -25,13 +28,17 @@ func removerDispositivo(api huma.API) {
 		DefaultStatus: http.StatusNoContent,
 		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
 	}, func(ctx context.Context, input *removerDispositivoInput) (*struct{}, error) {
-		removidos, err := db.Q.RemoverDispositivo(ctx, input.ID)
+		nome, err := db.Q.RemoverDispositivo(ctx, input.ID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, huma.Error404NotFound("Dispositivo não encontrado.")
+		}
 		if err != nil {
 			return nil, err
 		}
-		if removidos == 0 {
-			return nil, huma.Error404NotFound("Dispositivo não encontrado.")
-		}
+
+		// sem dispositivoId: o registro dele acabou de ser apagado
+		usuario := middlewares.Usuario(ctx)
+		evento.Registrar(ctx, evento.Removido, nil, nome, &usuario.Nome, "")
 		return nil, nil
 	})
 }
