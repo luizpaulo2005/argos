@@ -9,6 +9,7 @@ import (
 
 type Ambiente struct {
 	AppEnv           string
+	ServerHost       string
 	ServerPort       string
 	DatabaseURL      string
 	WebURL           string
@@ -29,6 +30,7 @@ func CarregarEnv() {
 
 	Env = Ambiente{
 		AppEnv:           opcional("APP_ENV", "development"),
+		ServerHost:       os.Getenv("SERVER_HOST"),
 		ServerPort:       opcional("SERVER_PORT", "3333"),
 		DatabaseURL:      obrigatoria("DATABASE_URL"),
 		WebURL:           obrigatoria("WEB_URL"),

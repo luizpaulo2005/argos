@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "cp -r .next/static .next/standalone/web/.next/ && if [ -d public ]; then cp -r public .next/standalone/web/; fi",
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint . --fix",

@@ -45,7 +45,8 @@ func Iniciar() error {
 	origens := append([]string{lib.Env.WebURL}, lib.Env.AllowedOrigins...)
 
 	servidor := &http.Server{
-		Addr:              ":" + lib.Env.ServerPort,
+		// SERVER_HOST vazio = todas as interfaces; atrás do Caddy, 127.0.0.1
+		Addr:              lib.Env.ServerHost + ":" + lib.Env.ServerPort,
 		Handler:           middlewares.Cors(origens, mux),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
