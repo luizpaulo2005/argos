@@ -7,6 +7,7 @@ func Rotas(api huma.API) {
 	obterDispositivo(api)
 	obterMetricasDispositivo(api)
 	renomearDispositivo(api)
+	marcarDispositivoPessoal(api)
 	enviarComando(api)
 	atualizarAgentes(api)
 	removerDispositivo(api)

@@ -15,7 +15,10 @@ import {
 } from '@/lib/formatar'
 
 import { DispositivoActions } from './dispositivo-actions'
-import { DispositivoStatusBadge } from './dispositivo-badges'
+import {
+  DispositivoPessoalBadge,
+  DispositivoStatusBadge,
+} from './dispositivo-badges'
 
 type ColumnsProps = {
   onRename: (dispositivo: Dispositivo) => void
@@ -41,12 +44,15 @@ const createColumns = ({
     ),
     cell: ({ row }) => (
       <div>
-        <Link
-          href={`/dispositivo/${row.original.id}`}
-          className="font-medium hover:underline"
-        >
-          {row.original.nome}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/dispositivo/${row.original.id}`}
+            className="font-medium hover:underline"
+          >
+            {row.original.nome}
+          </Link>
+          {row.original.pessoal && <DispositivoPessoalBadge />}
+        </div>
         {/* renomeado no painel: o hostname ainda ajuda a achar a máquina */}
         {row.original.nome !== row.original.hostname && (
           <p className="text-muted-foreground font-mono text-xs">

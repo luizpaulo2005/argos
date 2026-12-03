@@ -60,6 +60,12 @@ func enviarComando(api huma.API) {
 			return nil, huma.Error400BadRequest("Agente " + dispositivo.VersaoAgente + " não executa este comando; aguarde a atualização automática (até 1h).")
 		}
 
+		// aparelho pessoal: o painel não desliga nem reinicia a máquina de alguém
+		tipo := input.Body.Tipo
+		if dispositivo.Pessoal && (tipo == "desligar" || tipo == "reiniciar") {
+			return nil, huma.Error400BadRequest("Dispositivo pessoal: desligar e reiniciar ficam bloqueados.")
+		}
+
 		usuario := middlewares.Usuario(ctx)
 		err = db.Q.CriarComando(ctx, db.CriarComandoParams{
 			DispositivoId: input.ID,

@@ -120,7 +120,7 @@ func (q *Queries) ObterAlertas(ctx context.Context, somenteAtivos bool) ([]Obter
 }
 
 const obterAlertasAbertos = `-- name: ObterAlertasAbertos :many
-SELECT a.id, a."dispositivoId", d.nome AS "dispositivoNome", a.tipo, a.alvo
+SELECT a.id, a."dispositivoId", d.nome AS "dispositivoNome", d.pessoal, a.tipo, a.alvo
 FROM alerta a
 JOIN dispositivo d ON d.id = a."dispositivoId"
 WHERE a."resolvidoEm" IS NULL
@@ -130,6 +130,7 @@ type ObterAlertasAbertosRow struct {
 	ID              string `json:"id"`
 	DispositivoId   string `json:"dispositivoId"`
 	DispositivoNome string `json:"dispositivoNome"`
+	Pessoal         bool   `json:"pessoal"`
 	Tipo            string `json:"tipo"`
 	Alvo            string `json:"alvo"`
 }
@@ -147,6 +148,7 @@ func (q *Queries) ObterAlertasAbertos(ctx context.Context) ([]ObterAlertasAberto
 			&i.ID,
 			&i.DispositivoId,
 			&i.DispositivoNome,
+			&i.Pessoal,
 			&i.Tipo,
 			&i.Alvo,
 		); err != nil {
@@ -163,16 +165,17 @@ func (q *Queries) ObterAlertasAbertos(ctx context.Context) ([]ObterAlertasAberto
 const obterEstadoDispositivos = `-- name: ObterEstadoDispositivos :many
 
 SELECT
-  id, nome, discos,
+  id, nome, discos, pessoal,
   ("ultimoContato" > now() - make_interval(mins => $1::integer))::boolean AS online
 FROM dispositivo
 `
 
 type ObterEstadoDispositivosRow struct {
-	ID     string         `json:"id"`
-	Nome   string         `json:"nome"`
-	Discos []coleta.Disco `json:"discos"`
-	Online bool           `json:"online"`
+	ID      string         `json:"id"`
+	Nome    string         `json:"nome"`
+	Discos  []coleta.Disco `json:"discos"`
+	Pessoal bool           `json:"pessoal"`
+	Online  bool           `json:"online"`
 }
 
 // Usadas pelo avaliador (src/alerta)
@@ -189,6 +192,7 @@ func (q *Queries) ObterEstadoDispositivos(ctx context.Context, minutosOffline in
 			&i.ID,
 			&i.Nome,
 			&i.Discos,
+			&i.Pessoal,
 			&i.Online,
 		); err != nil {
 			return nil, err

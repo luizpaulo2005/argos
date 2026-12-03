@@ -78,7 +78,8 @@ func avaliar(ctx context.Context) error {
 
 		if !dispositivo.Online {
 			offline[dispositivo.ID] = true
-			if regras["offline"].Ativo {
+			// aparelho pessoal sai de casa e desliga a VPN: não é problema
+			if regras["offline"].Ativo && !dispositivo.Pessoal {
 				registrar("offline", "", 0)
 			}
 			continue
@@ -138,8 +139,8 @@ func avaliar(ctx context.Context) error {
 		if err := db.Q.ResolverAlerta(ctx, alerta.ID); err != nil {
 			return err
 		}
-		// regra desligada resolve os alertas dela sem avisar
-		if regras[alerta.Tipo].Ativo {
+		// regra desligada (ou offline de aparelho pessoal) resolve sem avisar
+		if regras[alerta.Tipo].Ativo && !(alerta.Pessoal && alerta.Tipo == "offline") {
 			mensagens = append(mensagens, mensagem(alerta.DispositivoNome, alerta.Tipo, alerta.Alvo, 0, false))
 		}
 	}

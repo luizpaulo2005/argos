@@ -24,7 +24,10 @@ import {
   formatarTempoRelativo,
 } from '@/lib/formatar'
 
-import { DispositivoStatusBadge } from '../../_components/dispositivo-badges'
+import {
+  DispositivoPessoalBadge,
+  DispositivoStatusBadge,
+} from '../../_components/dispositivo-badges'
 import { RenomearDispositivoDialog } from '../../_components/renomear-dispositivo-dialog'
 import { Comandos } from './comandos'
 import { Discos } from './discos'
@@ -126,6 +129,7 @@ const PageContent = () => {
               <Pencil className="size-4" />
             </Button>
             <DispositivoStatusBadge online={dispositivo.online} />
+            {dispositivo.pessoal && <DispositivoPessoalBadge />}
           </h1>
           <p className="text-muted-foreground">
             {dispositivo.nome !== dispositivo.hostname && (

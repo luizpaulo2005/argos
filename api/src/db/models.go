@@ -69,6 +69,7 @@ type Dispositivo struct {
 	Inventario     *coleta.Inventario `json:"inventario"`
 	InventarioEm   *time.Time         `json:"inventarioEm"`
 	TemperaturaCpu *float64           `json:"temperaturaCpu"`
+	Pessoal        bool               `json:"pessoal"`
 }
 
 type Evento struct {

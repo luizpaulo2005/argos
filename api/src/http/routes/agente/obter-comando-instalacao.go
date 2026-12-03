@@ -13,8 +13,9 @@ import (
 
 type obterComandoInstalacaoOutput struct {
 	Body struct {
-		Linux   string `json:"linux" doc:"Linux e macOS"`
-		Windows string `json:"windows" doc:"PowerShell como administrador"`
+		Linux    string `json:"linux" doc:"Linux e macOS"`
+		Windows  string `json:"windows" doc:"PowerShell como administrador"`
+		Servidor string `json:"servidor" doc:"API_PUBLIC_URL usada nos comandos; o web troca o host para instalar pela VPN"`
 	}
 }
 
@@ -32,6 +33,7 @@ func obterComandoInstalacao(api huma.API) {
 		argumentos := fmt.Sprintf("instalar --servidor %s --token-cadastro %s", url, lib.Env.AgentEnrollToken)
 
 		resposta := &obterComandoInstalacaoOutput{}
+		resposta.Body.Servidor = url
 		// baixa o binário certo para o sistema/arquitetura (uname) direto da api
 		resposta.Body.Linux = fmt.Sprintf(
 			`S=$(uname -s | tr A-Z a-z); A=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/'); `+

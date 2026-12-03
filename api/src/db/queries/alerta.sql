@@ -25,7 +25,7 @@ LIMIT 200;
 
 -- name: ObterEstadoDispositivos :many
 SELECT
-  id, nome, discos,
+  id, nome, discos, pessoal,
   ("ultimoContato" > now() - make_interval(mins => sqlc.arg(minutos_offline)::integer))::boolean AS online
 FROM dispositivo;
 
@@ -43,7 +43,7 @@ WHERE "coletadoEm" > now() - make_interval(mins => sqlc.arg(minutos)::integer)
 GROUP BY "dispositivoId";
 
 -- name: ObterAlertasAbertos :many
-SELECT a.id, a."dispositivoId", d.nome AS "dispositivoNome", a.tipo, a.alvo
+SELECT a.id, a."dispositivoId", d.nome AS "dispositivoNome", d.pessoal, a.tipo, a.alvo
 FROM alerta a
 JOIN dispositivo d ON d.id = a."dispositivoId"
 WHERE a."resolvidoEm" IS NULL;

@@ -8,4 +8,8 @@ const DispositivoStatusBadge = ({ online }: { online: boolean }) => {
   )
 }
 
-export { DispositivoStatusBadge }
+const DispositivoPessoalBadge = () => {
+  return <Badge variant="outline">Pessoal</Badge>
+}
+
+export { DispositivoPessoalBadge, DispositivoStatusBadge }

@@ -249,6 +249,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dispositivo/{id}/pessoal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Marcar dispositivo como pessoal */
+        put: operations["marcar-dispositivo-pessoal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/evento": {
         parameters: {
             query?: never;
@@ -504,6 +521,16 @@ export interface components {
             placaMae: string;
             processador: components["schemas"]["Processador"];
         };
+        MarcarDispositivoPessoalInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/MarcarDispositivoPessoalInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Aparelho pessoal: sem desligar/reiniciar e sem alerta de offline */
+            pessoal: boolean;
+        };
         ModuloMemoria: {
             fabricante: string;
             /** @description Part number */
@@ -552,6 +579,8 @@ export interface components {
             readonly $schema?: string;
             /** @description Linux e macOS */
             linux: string;
+            /** @description API_PUBLIC_URL usada nos comandos; o web troca o host para instalar pela VPN */
+            servidor: string;
             /** @description PowerShell como administrador */
             windows: string;
         };
@@ -581,6 +610,7 @@ export interface components {
             memoriaUsada: number;
             nome: string;
             online: boolean;
+            pessoal: boolean;
             plataforma: string;
             sistema: string;
             /** Format: double */
@@ -604,6 +634,7 @@ export interface components {
             memoriaUsada: number;
             nome: string;
             online: boolean;
+            pessoal: boolean;
             plataforma: string;
             sistema: string;
             /** Format: double */
@@ -1143,6 +1174,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ObterMetricasRow"][] | null;
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "marcar-dispositivo-pessoal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcarDispositivoPessoalInputBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

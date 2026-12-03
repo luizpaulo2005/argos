@@ -77,6 +77,27 @@ const useDispositivos = () => {
     },
   })
 
+  const setPessoal = useMutation<
+    void,
+    Error,
+    { id: string; pessoal: boolean }
+  >({
+    mutationFn: async ({ id, pessoal }) => {
+      await api.put(`dispositivo/${id}/pessoal`, { json: { pessoal } })
+    },
+    onSuccess: (_, { pessoal }) => {
+      queryClient.invalidateQueries({ queryKey: ['dispositivos'] })
+      toast.success(
+        pessoal
+          ? 'Marcado como pessoal: sem desligar/reiniciar e sem alerta de offline.'
+          : 'Marcado como dispositivo da empresa.',
+      )
+    },
+    onError(error) {
+      toast.error(error.message)
+    },
+  })
+
   const comando = useMutation<void, Error, { id: string; tipo: TipoComando }>({
     mutationFn: async ({ id, tipo }) => {
       await api.post(`dispositivo/${id}/comando`, { json: { tipo } })
@@ -128,6 +149,7 @@ const useDispositivos = () => {
     metricas,
     comandoInstalacao,
     rename,
+    setPessoal,
     comando,
     atualizarAgentes,
     remove,

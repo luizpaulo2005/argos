@@ -22,6 +22,7 @@ type ComandosProps = {
     nome: string
     online: boolean
     versaoAgente: string
+    pessoal: boolean
   }
 }
 
@@ -105,24 +106,29 @@ const Comandos = ({ dispositivo }: ComandosProps) => {
           Reiniciar agente
         </Button>
       )}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setConfirmar('reiniciar')}
-        disabled={desabilitado}
-      >
-        <RotateCw className="size-4" />
-        Reiniciar
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setConfirmar('desligar')}
-        disabled={desabilitado}
-      >
-        <Power className="size-4" />
-        Desligar
-      </Button>
+      {/* aparelho pessoal: o painel não desliga nem reinicia a máquina de alguém */}
+      {!dispositivo.pessoal && (
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setConfirmar('reiniciar')}
+            disabled={desabilitado}
+          >
+            <RotateCw className="size-4" />
+            Reiniciar
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setConfirmar('desligar')}
+            disabled={desabilitado}
+          >
+            <Power className="size-4" />
+            Desligar
+          </Button>
+        </>
+      )}
 
       <AlertDialog
         open={confirmar !== null}

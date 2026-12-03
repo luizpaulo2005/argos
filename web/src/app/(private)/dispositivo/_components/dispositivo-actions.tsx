@@ -1,6 +1,13 @@
 'use client'
 
-import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import {
+  Building2,
+  Eye,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  User,
+} from 'lucide-react'
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
@@ -12,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import type { Dispositivo } from '@/hooks/use-dispositivos'
+import { type Dispositivo, useDispositivos } from '@/hooks/use-dispositivos'
 
 type DispositivoActionsProps = {
   dispositivo: Dispositivo
@@ -25,6 +32,8 @@ const DispositivoActions = ({
   onRename,
   onDelete,
 }: DispositivoActionsProps) => {
+  const { setPessoal } = useDispositivos()
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -50,6 +59,24 @@ const DispositivoActions = ({
         <DropdownMenuItem onClick={() => onRename(dispositivo)}>
           <Pencil className="mr-2 size-4" />
           Renomear
+        </DropdownMenuItem>
+        {/* pessoal: sem desligar/reiniciar pelo painel e sem alerta de offline */}
+        <DropdownMenuItem
+          onClick={() =>
+            setPessoal.mutate({
+              id: dispositivo.id,
+              pessoal: !dispositivo.pessoal,
+            })
+          }
+        >
+          {dispositivo.pessoal ? (
+            <Building2 className="mr-2 size-4" />
+          ) : (
+            <User className="mr-2 size-4" />
+          )}
+          {dispositivo.pessoal
+            ? 'Marcar como da empresa'
+            : 'Marcar como pessoal'}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => onDelete(dispositivo.id)}

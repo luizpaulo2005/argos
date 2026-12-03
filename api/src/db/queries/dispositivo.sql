@@ -36,7 +36,7 @@ RETURNING d.id, d.nome, anterior."versaoAgente" AS "versaoAnterior";
 -- name: ObterDispositivos :many
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
-  "memoriaUsada", "memoriaTotal", "temperaturaCpu", "ultimoContato",
+  "memoriaUsada", "memoriaTotal", "temperaturaCpu", pessoal, "ultimoContato",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 ORDER BY nome;
@@ -45,7 +45,7 @@ ORDER BY nome;
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoSistema", kernel,
   arquitetura, "versaoAgente", "cpuUso", "memoriaUsada", "memoriaTotal",
-  "temperaturaCpu", uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
+  "temperaturaCpu", pessoal, uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 WHERE id = $1;
@@ -64,3 +64,6 @@ DELETE FROM dispositivo WHERE id = $1 RETURNING nome;
 -- nome amigável dado no painel (ex: "PC do João"); o hostname segue vindo do agente
 -- name: RenomearDispositivo :execrows
 UPDATE dispositivo SET nome = $2, "updatedAt" = now() WHERE id = $1;
+
+-- name: MarcarDispositivoPessoal :execrows
+UPDATE dispositivo SET pessoal = $2, "updatedAt" = now() WHERE id = $1;
