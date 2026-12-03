@@ -2,6 +2,10 @@ package coleta
 
 import (
 	"context"
+	"fmt"
+	"os/exec"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/shirou/gopsutil/v4/sensors"
@@ -19,11 +23,101 @@ var sensoresCpu = [][]string{
 	{"thermalzone", "thermal_zone", "acpitz"},     // zona ACPI (Windows e fallback Linux)
 }
 
-// temperaturaCpu devolve a CPU em °C, ou 0 se a máquina não informar
-func temperaturaCpu() float64 {
+// Outros componentes (a CPU usa sensoresCpu): trecho da chave em minúsculas →
+// nome no painel. porItem: um item por sensor (ex: cada NVMe), senão o maior
+var outrosSensores = []struct {
+	trecho, nome, tipo string
+	porItem            bool
+}{
+	{"amdgpu", "GPU AMD", "gpu", false},     // Linux (edge/junction/mem)
+	{"radeon", "GPU AMD", "gpu", false},     // Linux (driver antigo)
+	{"nouveau", "GPU NVIDIA", "gpu", false}, // Linux (driver livre)
+	{"tg0", "GPU", "gpu", false},            // Mac Intel (SMC TG0D/TG0P)
+	{"nvme_composite", "NVMe", "disco", true},
+	{"drivetemp", "Disco", "disco", true}, // SATA no Linux
+	{"nand", "SSD", "disco", false},       // Apple Silicon
+	{"th0p", "Disco", "disco", false},     // Mac Intel
+	{"battery", "Bateria", "bateria", false},
+	{"pch_", "Chipset", "outro", false},
+	{"iwlwifi", "Wi-Fi", "outro", false},
+}
+
+// temperaturas lê os sensores e devolve uma linha por componente
+func temperaturas() []Temperatura {
 	// Linux devolve a lista parcial junto com avisos de sensores ilegíveis
 	lista, _ := sensors.TemperaturesWithContext(context.Background())
-	return maiorTemperaturaCpu(lista)
+	return append(classificarTemperaturas(lista), gpusNvidia()...)
+}
+
+// fora disso é sensor sem leitura (-22 °C) ou valor de calibração
+func leituraValida(celsius float64) bool {
+	return celsius > 5 && celsius < 125
+}
+
+func classificarTemperaturas(lista []sensors.TemperatureStat) []Temperatura {
+	resultado := []Temperatura{}
+	if cpu := maiorTemperaturaCpu(lista); cpu > 0 {
+		resultado = append(resultado, Temperatura{Nome: "CPU", Tipo: "cpu", Valor: cpu})
+	}
+
+	for _, grupo := range outrosSensores {
+		var valores []float64
+		for _, sensor := range lista {
+			if leituraValida(sensor.Temperature) && strings.Contains(strings.ToLower(sensor.SensorKey), grupo.trecho) {
+				valores = append(valores, sensor.Temperature)
+			}
+		}
+		if len(valores) == 0 {
+			continue
+		}
+		if grupo.porItem && len(valores) > 1 {
+			for i, valor := range valores {
+				resultado = append(resultado, Temperatura{Nome: fmt.Sprintf("%s %d", grupo.nome, i+1), Tipo: grupo.tipo, Valor: valor})
+			}
+			continue
+		}
+		resultado = append(resultado, Temperatura{Nome: grupo.nome, Tipo: grupo.tipo, Valor: slices.Max(valores)})
+	}
+	return resultado
+}
+
+// gpusNvidia lê as placas NVIDIA pelo nvidia-smi, que vem com o driver
+// (Windows e Linux); sem ele, nada
+func gpusNvidia() []Temperatura {
+	if _, err := exec.LookPath("nvidia-smi"); err != nil {
+		return nil
+	}
+	return lerNvidiaSmi(string(executar("nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits")))
+}
+
+// lerNvidiaSmi interpreta uma temperatura por linha (uma por placa)
+func lerNvidiaSmi(saida string) []Temperatura {
+	var valores []float64
+	for linha := range strings.Lines(saida) {
+		if valor, err := strconv.ParseFloat(strings.TrimSpace(linha), 64); err == nil && leituraValida(valor) {
+			valores = append(valores, valor)
+		}
+	}
+
+	var lista []Temperatura
+	for i, valor := range valores {
+		nome := "GPU NVIDIA"
+		if len(valores) > 1 {
+			nome = fmt.Sprintf("GPU NVIDIA %d", i+1)
+		}
+		lista = append(lista, Temperatura{Nome: nome, Tipo: "gpu", Valor: valor})
+	}
+	return lista
+}
+
+// temperaturaCpu devolve a CPU da lista em °C, ou 0 se a máquina não informar
+func temperaturaCpu(lista []Temperatura) float64 {
+	for _, item := range lista {
+		if item.Tipo == "cpu" {
+			return item.Valor
+		}
+	}
+	return 0
 }
 
 // maiorTemperaturaCpu pega o sensor mais quente da família de CPU encontrada
@@ -32,7 +126,7 @@ func maiorTemperaturaCpu(lista []sensors.TemperatureStat) float64 {
 		maior := 0.0
 		for _, sensor := range lista {
 			// fora disso é sensor sem leitura (-22 °C) ou valor de calibração
-			if sensor.Temperature <= 5 || sensor.Temperature >= 125 {
+			if !leituraValida(sensor.Temperature) {
 				continue
 			}
 			chave := strings.ToLower(sensor.SensorKey)

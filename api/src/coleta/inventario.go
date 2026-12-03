@@ -24,6 +24,10 @@ func ColetarInventario() Inventario {
 		inventario.MemoriaTotal = int64(memoria.Total)
 	}
 	inventario.Interfaces = interfaces()
+	// Windows já preenche pelo script WMI
+	if inventario.Bateria == nil {
+		inventario.Bateria = saudeBateria()
+	}
 
 	// a api recusa null onde espera lista
 	if inventario.Memorias == nil {

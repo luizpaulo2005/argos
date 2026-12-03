@@ -32,6 +32,29 @@ type Amostra struct {
 	Uptime           int64   `json:"uptime" doc:"Segundos desde o boot"`
 	Discos           []Disco `json:"discos" maxItems:"64"`
 	TemperaturaCpu   float64 `json:"temperaturaCpu" required:"false" doc:"°C; 0 = sem sensor (agente 0.7.0+)"`
+	// agente 1.1.0+
+	Temperaturas []Temperatura `json:"temperaturas" maxItems:"32" required:"false" doc:"CPU, GPU, discos, bateria..."`
+	Bateria      *Bateria      `json:"bateria,omitempty" required:"false" doc:"Ausente em dispositivo sem bateria"`
+}
+
+type Temperatura struct {
+	Nome  string  `json:"nome" maxLength:"64"`
+	Tipo  string  `json:"tipo" enum:"cpu,gpu,disco,bateria,outro"`
+	Valor float64 `json:"valor" doc:"°C"`
+}
+
+// Bateria: estado a cada coleta (a saúde vai no inventário)
+type Bateria struct {
+	Carga      float64 `json:"carga" doc:"Percentual"`
+	Carregando bool    `json:"carregando"`
+	NaTomada   bool    `json:"naTomada"`
+}
+
+type SaudeBateria struct {
+	Saude             float64 `json:"saude" doc:"% da capacidade original"`
+	Ciclos            int     `json:"ciclos"`
+	CapacidadeAtual   int64   `json:"capacidadeAtual" doc:"mAh ou mWh, conforme o sistema"`
+	CapacidadeProjeto int64   `json:"capacidadeProjeto"`
 }
 
 // Inventário de hardware: muda pouco, o agente envia ao iniciar e a cada 6h
@@ -87,6 +110,7 @@ type Inventario struct {
 	Interfaces    []InterfaceRede `json:"interfaces" maxItems:"64"`
 	DiscosFisicos []DiscoFisico   `json:"discosFisicos" maxItems:"64" required:"false" doc:"Agente 0.3.0+"`
 	Monitores     []Monitor       `json:"monitores" maxItems:"16" required:"false" doc:"Agente 0.3.0+"`
+	Bateria       *SaudeBateria   `json:"bateria,omitempty" required:"false" doc:"Agente 1.1.0+; ausente sem bateria"`
 }
 
 // Comando do painel que a api devolve na resposta das métricas (agente 0.5.0+)

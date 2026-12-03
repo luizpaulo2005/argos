@@ -39,3 +39,13 @@ sql:
               import: argos/src/coleta
               type: Disco
               slice: true
+          - column: dispositivo.temperaturas
+            go_type:
+              import: argos/src/coleta
+              type: Temperatura
+              slice: true
+          - column: dispositivo.bateria
+            go_type:
+              import: argos/src/coleta
+              type: Bateria
+              pointer: true

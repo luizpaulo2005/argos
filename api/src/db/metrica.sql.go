@@ -14,8 +14,8 @@ const inserirMetrica = `-- name: InserirMetrica :exec
 INSERT INTO metrica (
   "dispositivoId", "coletadoEm", "cpuUso", load1, "memoriaUsada",
   "memoriaTotal", "swapUsada", "swapTotal", "redeRecebidosBps",
-  "redeEnviadosBps", "temperaturaCpu"
-) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9, $10)
+  "redeEnviadosBps", "temperaturaCpu", "bateriaCarga"
+) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 `
 
 type InserirMetricaParams struct {
@@ -29,6 +29,7 @@ type InserirMetricaParams struct {
 	RedeRecebidosBps int64    `json:"redeRecebidosBps"`
 	RedeEnviadosBps  int64    `json:"redeEnviadosBps"`
 	TemperaturaCpu   *float64 `json:"temperaturaCpu"`
+	BateriaCarga     *float64 `json:"bateriaCarga"`
 }
 
 func (q *Queries) InserirMetrica(ctx context.Context, arg InserirMetricaParams) error {
@@ -43,6 +44,7 @@ func (q *Queries) InserirMetrica(ctx context.Context, arg InserirMetricaParams) 
 		arg.RedeRecebidosBps,
 		arg.RedeEnviadosBps,
 		arg.TemperaturaCpu,
+		arg.BateriaCarga,
 	)
 	return err
 }
@@ -62,7 +64,9 @@ SELECT
   avg("redeRecebidosBps")::bigint AS "redeRecebidosBps",
   avg("redeEnviadosBps")::bigint AS "redeEnviadosBps",
   -- 0 = sem sensor no período (avg ignora os nulos)
-  coalesce(avg("temperaturaCpu"), 0)::float8 AS "temperaturaCpu"
+  coalesce(avg("temperaturaCpu"), 0)::float8 AS "temperaturaCpu",
+  -- -1 = sem bateria no período (0% é uma carga válida)
+  coalesce(avg("bateriaCarga"), -1)::float8 AS "bateriaCarga"
 FROM metrica
 WHERE "dispositivoId" = $2
   AND "coletadoEm" >= now() - $3::float8 * interval '1 second'
@@ -86,6 +90,7 @@ type ObterMetricasRow struct {
 	RedeRecebidosBps int64     `json:"redeRecebidosBps"`
 	RedeEnviadosBps  int64     `json:"redeEnviadosBps"`
 	TemperaturaCpu   float64   `json:"temperaturaCpu"`
+	BateriaCarga     float64   `json:"bateriaCarga"`
 }
 
 // Médias por faixa de tempo; a rota escolhe a faixa para o gráfico ter ~120 pontos
@@ -108,6 +113,7 @@ func (q *Queries) ObterMetricas(ctx context.Context, arg ObterMetricasParams) ([
 			&i.RedeRecebidosBps,
 			&i.RedeEnviadosBps,
 			&i.TemperaturaCpu,
+			&i.BateriaCarga,
 		); err != nil {
 			return nil, err
 		}

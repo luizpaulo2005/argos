@@ -326,6 +326,12 @@ type wmi struct {
 		Modelo      string
 		NumeroSerie string
 	}
+	// mWh; nulo em desktop
+	Bateria struct {
+		Atual   any
+		Projeto any
+		Ciclos  any
+	}
 }
 
 // códigos SMBIOS do tipo de memória (Win32_PhysicalMemory.SMBIOSMemoryType)
@@ -417,5 +423,7 @@ func lerWmi(saida []byte) Inventario {
 			NumeroSerie: limpar(monitor.NumeroSerie),
 		})
 	}
+
+	inventario.Bateria = saudeDe(numero(dados.Bateria.Atual), numero(dados.Bateria.Projeto), int(numero(dados.Bateria.Ciclos)))
 	return inventario
 }

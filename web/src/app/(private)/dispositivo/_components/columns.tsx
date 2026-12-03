@@ -112,6 +112,16 @@ const createColumns = ({
         : '—',
   },
   {
+    id: 'bateria',
+    header: 'Bateria',
+    cell: ({ row }) => {
+      const bateria = row.original.bateria
+      if (!row.original.online || !bateria) return '—'
+      // ⚡ = carregando
+      return `${formatarPorcentagem(bateria.carga)}${bateria.carregando ? ' ⚡' : ''}`
+    },
+  },
+  {
     id: 'versaoAgente',
     accessorKey: 'versaoAgente',
     header: 'Agente',

@@ -47,29 +47,31 @@ type Comando struct {
 }
 
 type Dispositivo struct {
-	ID             string             `json:"id"`
-	Nome           string             `json:"nome"`
-	Hostname       string             `json:"hostname"`
-	Ip             string             `json:"ip"`
-	Sistema        string             `json:"sistema"`
-	Plataforma     string             `json:"plataforma"`
-	VersaoSistema  string             `json:"versaoSistema"`
-	Kernel         string             `json:"kernel"`
-	Arquitetura    string             `json:"arquitetura"`
-	VersaoAgente   string             `json:"versaoAgente"`
-	TokenHash      string             `json:"tokenHash"`
-	CpuUso         float64            `json:"cpuUso"`
-	MemoriaUsada   int64              `json:"memoriaUsada"`
-	MemoriaTotal   int64              `json:"memoriaTotal"`
-	Uptime         int64              `json:"uptime"`
-	Discos         []coleta.Disco     `json:"discos"`
-	UltimoContato  time.Time          `json:"ultimoContato"`
-	CreatedAt      time.Time          `json:"createdAt"`
-	UpdatedAt      time.Time          `json:"updatedAt"`
-	Inventario     *coleta.Inventario `json:"inventario"`
-	InventarioEm   *time.Time         `json:"inventarioEm"`
-	TemperaturaCpu *float64           `json:"temperaturaCpu"`
-	Pessoal        bool               `json:"pessoal"`
+	ID             string               `json:"id"`
+	Nome           string               `json:"nome"`
+	Hostname       string               `json:"hostname"`
+	Ip             string               `json:"ip"`
+	Sistema        string               `json:"sistema"`
+	Plataforma     string               `json:"plataforma"`
+	VersaoSistema  string               `json:"versaoSistema"`
+	Kernel         string               `json:"kernel"`
+	Arquitetura    string               `json:"arquitetura"`
+	VersaoAgente   string               `json:"versaoAgente"`
+	TokenHash      string               `json:"tokenHash"`
+	CpuUso         float64              `json:"cpuUso"`
+	MemoriaUsada   int64                `json:"memoriaUsada"`
+	MemoriaTotal   int64                `json:"memoriaTotal"`
+	Uptime         int64                `json:"uptime"`
+	Discos         []coleta.Disco       `json:"discos"`
+	UltimoContato  time.Time            `json:"ultimoContato"`
+	CreatedAt      time.Time            `json:"createdAt"`
+	UpdatedAt      time.Time            `json:"updatedAt"`
+	Inventario     *coleta.Inventario   `json:"inventario"`
+	InventarioEm   *time.Time           `json:"inventarioEm"`
+	TemperaturaCpu *float64             `json:"temperaturaCpu"`
+	Pessoal        bool                 `json:"pessoal"`
+	Temperaturas   []coleta.Temperatura `json:"temperaturas"`
+	Bateria        *coleta.Bateria      `json:"bateria"`
 }
 
 type Evento struct {
@@ -95,6 +97,7 @@ type Metrica struct {
 	RedeRecebidosBps int64     `json:"redeRecebidosBps"`
 	RedeEnviadosBps  int64     `json:"redeEnviadosBps"`
 	TemperaturaCpu   *float64  `json:"temperaturaCpu"`
+	BateriaCarga     *float64  `json:"bateriaCarga"`
 }
 
 type RegraAlerta struct {

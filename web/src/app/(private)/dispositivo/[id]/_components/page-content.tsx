@@ -29,10 +29,12 @@ import {
   DispositivoStatusBadge,
 } from '../../_components/dispositivo-badges'
 import { RenomearDispositivoDialog } from '../../_components/renomear-dispositivo-dialog'
+import { Bateria } from './bateria'
 import { Comandos } from './comandos'
 import { Discos } from './discos'
 import { GraficoMetrica } from './grafico-metrica'
 import { Hardware } from './hardware'
+import { Temperaturas } from './temperaturas'
 
 const periodos: { valor: Periodo; rotulo: string }[] = [
   { valor: '1h', rotulo: '1 hora' },
@@ -103,9 +105,12 @@ const PageContent = () => {
     enviado: (metrica.redeEnviadosBps * 8) / 1_000_000,
     // 0 = sem sensor naquele intervalo
     temperatura: metrica.temperaturaCpu || null,
+    // -1 = sem bateria naquele intervalo (0% é carga válida)
+    bateria: metrica.bateriaCarga >= 0 ? metrica.bateriaCarga : null,
   }))
   const periodoLongo = periodo === '7d' || periodo === '30d'
   const temSensor = pontos.some((ponto) => ponto.temperatura !== null)
+  const temBateria = pontos.some((ponto) => ponto.bateria !== null)
 
   return (
     <main className="space-y-4 p-6">
@@ -226,7 +231,27 @@ const PageContent = () => {
             ]}
           />
         )}
+        {temBateria && (
+          <GraficoMetrica
+            titulo="Bateria"
+            unidade="Carga em %"
+            dados={pontos}
+            periodoLongo={periodoLongo}
+            dominio={[0, 100]}
+            series={[
+              { chave: 'bateria', rotulo: 'Carga', cor: 'var(--chart-2)' },
+            ]}
+          />
+        )}
         <Discos discos={dispositivo.discos} />
+        <Temperaturas temperaturas={dispositivo.temperaturas} />
+        {/* só aparece em dispositivo com bateria (notebooks) */}
+        {dispositivo.bateria && (
+          <Bateria
+            bateria={dispositivo.bateria}
+            saude={dispositivo.inventario?.bateria}
+          />
+        )}
       </div>
 
       <Hardware

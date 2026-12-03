@@ -45,6 +45,15 @@ func enviarMetricas(api huma.API) {
 		if amostra.TemperaturaCpu > 0 {
 			temperatura = &amostra.TemperaturaCpu
 		}
+		// agente antigo não manda a lista: a coluna não aceita nulo
+		temperaturas := amostra.Temperaturas
+		if temperaturas == nil {
+			temperaturas = []coleta.Temperatura{}
+		}
+		var cargaBateria *float64
+		if amostra.Bateria != nil {
+			cargaBateria = &amostra.Bateria.Carga
+		}
 
 		dispositivo, err := db.Q.AtualizarDispositivo(ctx, db.AtualizarDispositivoParams{
 			TokenHash:      tokenHash,
@@ -62,6 +71,8 @@ func enviarMetricas(api huma.API) {
 			Uptime:         amostra.Uptime,
 			Discos:         amostra.Discos,
 			TemperaturaCpu: temperatura,
+			Temperaturas:   temperaturas,
+			Bateria:        amostra.Bateria,
 		})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, huma.Error401Unauthorized("Token do agente inválido.")
@@ -86,6 +97,7 @@ func enviarMetricas(api huma.API) {
 			RedeRecebidosBps: amostra.RedeRecebidosBps,
 			RedeEnviadosBps:  amostra.RedeEnviadosBps,
 			TemperaturaCpu:   temperatura,
+			BateriaCarga:     cargaBateria,
 		})
 		if err != nil {
 			return nil, err

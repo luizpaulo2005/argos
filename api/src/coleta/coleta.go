@@ -67,6 +67,8 @@ func (c *Coletor) Coletar(servidor string) (Amostra, error) {
 		return Amostra{}, err
 	}
 
+	listaTemperaturas := temperaturas()
+
 	amostra := Amostra{
 		Sistema: Sistema{
 			Hostname:      info.Hostname,
@@ -83,8 +85,11 @@ func (c *Coletor) Coletar(servidor string) (Amostra, error) {
 		MemoriaTotal: int64(memoria.Total),
 		Uptime:       int64(info.Uptime),
 		Discos:       discos(),
-		// ponytail: só a CPU (maior sensor); lista completa por sensor se precisar
-		TemperaturaCpu: temperaturaCpu(),
+		// ponytail: série histórica (gráfico e alerta) só da CPU; os outros sensores
+		// ficam só no retrato atual. Histórico por sensor se precisar
+		Temperaturas:   listaTemperaturas,
+		TemperaturaCpu: temperaturaCpu(listaTemperaturas),
+		Bateria:        bateria(),
 	}
 
 	if swap, err := mem.SwapMemory(); err == nil {

@@ -1,6 +1,7 @@
 package coleta
 
 import (
+	"os"
 	"reflect"
 	"testing"
 
@@ -239,5 +240,100 @@ func TestPontoIgnorado(t *testing.T) {
 		if obtido := pontoIgnorado(caso.ponto); obtido != caso.ignorado {
 			t.Errorf("pontoIgnorado(%q) = %v", caso.ponto, obtido)
 		}
+	}
+}
+
+func TestLerPmset(t *testing.T) {
+	naBateria := "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=23920739)\t77%; discharging; 8:25 remaining present: true\n"
+	if obtido := lerPmset(naBateria); !reflect.DeepEqual(obtido, &Bateria{Carga: 77}) {
+		t.Errorf("na bateria: %+v", obtido)
+	}
+	carregando := "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t85%; charging; 0:45 remaining present: true\n"
+	if obtido := lerPmset(carregando); !reflect.DeepEqual(obtido, &Bateria{Carga: 85, Carregando: true, NaTomada: true}) {
+		t.Errorf("carregando: %+v", obtido)
+	}
+	if obtido := lerPmset("Now drawing from 'AC Power'\n"); obtido != nil {
+		t.Errorf("Mac sem bateria deveria ser nil: %+v", obtido)
+	}
+}
+
+func TestLerIoregBateria(t *testing.T) {
+	// Apple Silicon: MaxCapacity percentual, capacidade real dentro de BatteryData
+	saida := `  |   "MaxCapacity" = 100
+  |   "CycleCount" = 29
+  |   "BatteryData" = {"AppleRawMaxCapacity"=4640,"DesignCapacity"=4629,"CycleCount"=29}
+  |   "IOReportLegend" = ({"IOReportChannels"=((1,2,"BatteryCycleCount"))})`
+	esperado := &SaudeBateria{Saude: 100, Ciclos: 29, CapacidadeAtual: 4640, CapacidadeProjeto: 4629}
+	if obtido := lerIoregBateria(saida); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("obteve %+v", obtido)
+	}
+	if lerIoregBateria("") != nil {
+		t.Error("sem bateria deveria ser nil")
+	}
+}
+
+func TestLerSysfsBateria(t *testing.T) {
+	raiz := t.TempDir()
+	pasta := raiz + "/BAT0"
+	_ = os.Mkdir(pasta, 0o755)
+	for arquivo, valor := range map[string]string{
+		"capacity": "64", "status": "Charging", "cycle_count": "312",
+		"energy_full": "45000000", "energy_full_design": "50000000",
+	} {
+		_ = os.WriteFile(pasta+"/"+arquivo, []byte(valor+"\n"), 0o644)
+	}
+
+	estado, saude := lerSysfsBateria(raiz)
+	if !reflect.DeepEqual(estado, &Bateria{Carga: 64, Carregando: true, NaTomada: true}) {
+		t.Errorf("estado: %+v", estado)
+	}
+	if !reflect.DeepEqual(saude, &SaudeBateria{Saude: 90, Ciclos: 312, CapacidadeAtual: 45000, CapacidadeProjeto: 50000}) {
+		t.Errorf("saúde: %+v", saude)
+	}
+	if estado, saude := lerSysfsBateria(t.TempDir()); estado != nil || saude != nil {
+		t.Error("desktop sem bateria deveria ser nil")
+	}
+}
+
+func TestClassificarTemperaturas(t *testing.T) {
+	sensor := func(chave string, valor float64) sensors.TemperatureStat {
+		return sensors.TemperatureStat{SensorKey: chave, Temperature: valor}
+	}
+	linux := []sensors.TemperatureStat{
+		sensor("coretemp_package_id_0", 58), sensor("coretemp_core_0", 61),
+		sensor("amdgpu_edge", 50), sensor("amdgpu_junction", 55),
+		sensor("nvme_composite", 40), sensor("nvme_sensor_1", 41), sensor("nvme_composite", 44),
+		sensor("iwlwifi_1", 39),
+	}
+	esperado := []Temperatura{
+		{Nome: "CPU", Tipo: "cpu", Valor: 58},
+		{Nome: "GPU AMD", Tipo: "gpu", Valor: 55},
+		{Nome: "NVMe 1", Tipo: "disco", Valor: 40},
+		{Nome: "NVMe 2", Tipo: "disco", Valor: 44},
+		{Nome: "Wi-Fi", Tipo: "outro", Valor: 39},
+	}
+	if obtido := classificarTemperaturas(linux); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("linux: obteve %+v", obtido)
+	}
+
+	appleSilicon := []sensors.TemperatureStat{
+		sensor("PMU tdie6", 42.2), sensor("PMU tcal", 51.8), sensor("NAND CH0 temp", 35), sensor("gas gauge battery", 26),
+	}
+	esperado = []Temperatura{
+		{Nome: "CPU", Tipo: "cpu", Valor: 42.2},
+		{Nome: "SSD", Tipo: "disco", Valor: 35},
+		{Nome: "Bateria", Tipo: "bateria", Valor: 26},
+	}
+	if obtido := classificarTemperaturas(appleSilicon); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("apple silicon: obteve %+v", obtido)
+	}
+}
+
+func TestLerNvidiaSmi(t *testing.T) {
+	if obtido := lerNvidiaSmi("63\n"); !reflect.DeepEqual(obtido, []Temperatura{{Nome: "GPU NVIDIA", Tipo: "gpu", Valor: 63}}) {
+		t.Errorf("uma placa: %+v", obtido)
+	}
+	if obtido := lerNvidiaSmi("63\n71\n"); len(obtido) != 2 || obtido[1].Nome != "GPU NVIDIA 2" {
+		t.Errorf("duas placas: %+v", obtido)
 	}
 }

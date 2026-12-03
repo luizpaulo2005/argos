@@ -27,6 +27,8 @@ UPDATE dispositivo d SET
   uptime = $13,
   discos = $14,
   "temperaturaCpu" = $15,
+  temperaturas = $16,
+  bateria = $17,
   "ultimoContato" = now(),
   "updatedAt" = now()
 FROM anterior
@@ -36,7 +38,8 @@ RETURNING d.id, d.nome, anterior."versaoAgente" AS "versaoAnterior";
 -- name: ObterDispositivos :many
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
-  "memoriaUsada", "memoriaTotal", "temperaturaCpu", pessoal, "ultimoContato",
+  "memoriaUsada", "memoriaTotal", "temperaturaCpu", bateria, pessoal,
+  "ultimoContato",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 ORDER BY nome;
@@ -45,7 +48,7 @@ ORDER BY nome;
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoSistema", kernel,
   arquitetura, "versaoAgente", "cpuUso", "memoriaUsada", "memoriaTotal",
-  "temperaturaCpu", pessoal, uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
+  "temperaturaCpu", temperaturas, bateria, pessoal, uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 WHERE id = $1;

@@ -334,6 +334,8 @@ export interface components {
              * @example https://example.com/schemas/Amostra.json
              */
             readonly $schema?: string;
+            /** @description Ausente em dispositivo sem bateria */
+            bateria?: components["schemas"]["Bateria"];
             /**
              * Format: double
              * @description Percentual de uso de CPU
@@ -366,6 +368,8 @@ export interface components {
              * @description °C; 0 = sem sensor (agente 0.7.0+)
              */
             temperaturaCpu?: number;
+            /** @description CPU, GPU, discos, bateria... */
+            temperaturas?: components["schemas"]["Temperatura"][] | null;
             /**
              * Format: int64
              * @description Segundos desde o boot
@@ -418,6 +422,15 @@ export interface components {
             readonly $schema?: string;
             /** @description Avisar no Telegram */
             ativo: boolean;
+        };
+        Bateria: {
+            /**
+             * Format: double
+             * @description Percentual
+             */
+            carga: number;
+            carregando: boolean;
+            naTomada: boolean;
         };
         CadastrarAgenteInputBody: {
             /**
@@ -504,6 +517,8 @@ export interface components {
              * @example https://example.com/schemas/Inventario.json
              */
             readonly $schema?: string;
+            /** @description Agente 1.1.0+; ausente sem bateria */
+            bateria?: components["schemas"]["SaudeBateria"];
             /** @description BIOS/UEFI ou firmware (boot ROM no Mac) */
             bios: string;
             /** @description Agente 0.3.0+ */
@@ -592,6 +607,7 @@ export interface components {
              */
             readonly $schema?: string;
             arquitetura: string;
+            bateria: components["schemas"]["Bateria"];
             /** Format: double */
             cpuUso: number;
             /** Format: date-time */
@@ -615,6 +631,7 @@ export interface components {
             sistema: string;
             /** Format: double */
             temperaturaCpu: number | null;
+            temperaturas: components["schemas"]["Temperatura"][] | null;
             /** Format: date-time */
             ultimoContato: string;
             /** Format: int64 */
@@ -623,6 +640,7 @@ export interface components {
             versaoSistema: string;
         };
         ObterDispositivosRow: {
+            bateria: components["schemas"]["Bateria"];
             /** Format: double */
             cpuUso: number;
             hostname: string;
@@ -654,6 +672,8 @@ export interface components {
             usuarioNome: string | null;
         };
         ObterMetricasRow: {
+            /** Format: double */
+            bateriaCarga: number;
             /** Format: double */
             cpuUso: number;
             /** Format: double */
@@ -723,6 +743,22 @@ export interface components {
             /** @description Comando pendente para o agente executar */
             comando?: components["schemas"]["Comando"];
         };
+        SaudeBateria: {
+            /**
+             * Format: int64
+             * @description mAh ou mWh, conforme o sistema
+             */
+            capacidadeAtual: number;
+            /** Format: int64 */
+            capacidadeProjeto: number;
+            /** Format: int64 */
+            ciclos: number;
+            /**
+             * Format: double
+             * @description % da capacidade original
+             */
+            saude: number;
+        };
         Sistema: {
             arquitetura: string;
             hostname: string;
@@ -733,6 +769,16 @@ export interface components {
             sistema: string;
             versaoAgente: string;
             versaoSistema: string;
+        };
+        Temperatura: {
+            nome: string;
+            /** @enum {string} */
+            tipo: "cpu" | "gpu" | "disco" | "bateria" | "outro";
+            /**
+             * Format: double
+             * @description °C
+             */
+            valor: number;
         };
     };
     responses: never;
