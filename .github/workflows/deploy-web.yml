@@ -1,0 +1,57 @@
+name: Deploy Web
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      # o web usa os tipos gerados do contrato da api
+      - "api/src/types/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    env:
+      DEPLOY_PATH: /var/www/argos
+
+    defaults:
+      run:
+        working-directory: /var/www/argos
+
+    steps:
+      - name: Pull latest changes
+        run: git pull --ff-only origin main
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # NEXT_PUBLIC_* ficam fixas no build: o .env.production precisa existir antes
+      - name: Check production env
+        working-directory: ${{ env.DEPLOY_PATH }}/web
+        run: |
+          if [ ! -f .env.production ]; then
+            echo "::error::web/.env.production não existe no servidor. Crie a partir do .env.example."
+            exit 1
+          fi
+          if grep -q "$(printf '\r')" .env.production; then
+            echo "::error::web/.env.production tem quebras de linha CRLF. Converta para LF (dos2unix)."
+            exit 1
+          fi
+
+      # o postbuild já copia .next/static e public para o standalone
+      - name: Build Web
+        working-directory: ${{ env.DEPLOY_PATH }}/web
+        run: pnpm build
+
+      - name: Restart Web service
+        working-directory: ${{ env.DEPLOY_PATH }}/web
+        run: pm2 reload ecosystem.config.cjs --only argos-web --update-env || pm2 start ecosystem.config.cjs --only argos-web
+
+      - name: Check Web service status
+        working-directory: ${{ env.DEPLOY_PATH }}/web
+        run: pm2 status argos-web

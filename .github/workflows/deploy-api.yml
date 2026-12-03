@@ -1,0 +1,63 @@
+name: Deploy API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/**"
+      - "!api/src/types/**"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    env:
+      DEPLOY_PATH: /var/www/argos
+
+    defaults:
+      run:
+        working-directory: /var/www/argos
+
+    steps:
+      - name: Pull latest changes
+        run: git pull --ff-only origin main
+
+      # Go instalado em /usr/local/go (fora do PATH do serviço do runner)
+      - name: Add Go to PATH
+        run: echo "/usr/local/go/bin" >> "$GITHUB_PATH"
+
+      - name: Check production env
+        working-directory: ${{ env.DEPLOY_PATH }}/api
+        run: |
+          if [ ! -f .env ]; then
+            echo "::error::api/.env não existe no servidor. Crie a partir do .env.example."
+            exit 1
+          fi
+          if grep -q "$(printf '\r')" .env; then
+            echo "::error::api/.env tem quebras de linha CRLF. Converta para LF (dos2unix)."
+            exit 1
+          fi
+
+      - name: Run migrations
+        working-directory: ${{ env.DEPLOY_PATH }}/api
+        run: go run ./cmd/server migrar
+
+      - name: Build API
+        working-directory: ${{ env.DEPLOY_PATH }}/api
+        run: go build -o dist/argos-server ./cmd/server
+
+      # binários servidos pela api: os agentes se atualizam sozinhos em até 1h
+      - name: Build agents
+        working-directory: ${{ env.DEPLOY_PATH }}/api
+        run: pnpm build:agente
+
+      - name: Restart API service
+        working-directory: ${{ env.DEPLOY_PATH }}/api
+        run: pm2 reload ecosystem.config.cjs --only argos-api --update-env || pm2 start ecosystem.config.cjs --only argos-api
+
+      - name: Check API service status
+        working-directory: ${{ env.DEPLOY_PATH }}/api
+        run: pm2 status argos-api
