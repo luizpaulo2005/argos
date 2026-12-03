@@ -61,6 +61,19 @@ const useDispositivos = () => {
       enabled,
     })
 
+  const rename = useMutation<void, Error, { id: string; nome: string }>({
+    mutationFn: async ({ id, nome }) => {
+      await api.patch(`dispositivo/${id}`, { json: { nome } })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dispositivos'] })
+      toast.success('Dispositivo renomeado com sucesso!')
+    },
+    onError(error) {
+      toast.error(error.message)
+    },
+  })
+
   const remove = useMutation<void, Error, string>({
     mutationFn: async (id) => {
       await api.delete(`dispositivo/${id}`)
@@ -74,7 +87,7 @@ const useDispositivos = () => {
     },
   })
 
-  return { list, get, metricas, comandoInstalacao, remove }
+  return { list, get, metricas, comandoInstalacao, rename, remove }
 }
 
 export {

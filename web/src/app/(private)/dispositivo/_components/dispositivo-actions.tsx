@@ -1,6 +1,6 @@
 'use client'
 
-import { Eye, MoreHorizontal, Trash2 } from 'lucide-react'
+import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
@@ -16,11 +16,13 @@ import type { Dispositivo } from '@/hooks/use-dispositivos'
 
 type DispositivoActionsProps = {
   dispositivo: Dispositivo
+  onRename: (dispositivo: Dispositivo) => void
   onDelete: (dispositivoId: string) => void
 }
 
 const DispositivoActions = ({
   dispositivo,
+  onRename,
   onDelete,
 }: DispositivoActionsProps) => {
   return (
@@ -44,6 +46,10 @@ const DispositivoActions = ({
             <Eye className="mr-2 size-4" />
             Ver detalhes
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onRename(dispositivo)}>
+          <Pencil className="mr-2 size-4" />
+          Renomear
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => onDelete(dispositivo.id)}

@@ -1,11 +1,12 @@
 'use client'
 
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { LoadingState } from '@/components/loading-state'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -23,6 +24,7 @@ import {
 } from '@/lib/formatar'
 
 import { DispositivoStatusBadge } from '../../_components/dispositivo-badges'
+import { RenomearDispositivoDialog } from '../../_components/renomear-dispositivo-dialog'
 import { Discos } from './discos'
 import { GraficoMetrica } from './grafico-metrica'
 import { Hardware } from './hardware'
@@ -60,6 +62,7 @@ const Info = ({ titulo, valor, detalhe }: InfoProps) => {
 const PageContent = () => {
   const { id } = useParams<{ id: string }>()
   const [periodo, setPeriodo] = useState<Periodo>('1h')
+  const [renomearOpen, setRenomearOpen] = useState(false)
 
   const { get, metricas } = useDispositivos()
   const { data: dispositivo, error, isLoading } = get(id)
@@ -109,9 +112,20 @@ const PageContent = () => {
           </Link>
           <h1 className="flex items-center gap-3 text-3xl font-bold">
             {dispositivo.nome}
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setRenomearOpen(true)}
+              aria-label="Renomear dispositivo"
+            >
+              <Pencil className="size-4" />
+            </Button>
             <DispositivoStatusBadge online={dispositivo.online} />
           </h1>
           <p className="text-muted-foreground">
+            {dispositivo.nome !== dispositivo.hostname && (
+              <span className="font-mono">{dispositivo.hostname} · </span>
+            )}
             {dispositivo.plataforma} {dispositivo.versaoSistema} ·{' '}
             {dispositivo.ip || 'sem IP'} · visto{' '}
             {formatarTempoRelativo(dispositivo.ultimoContato)}
@@ -187,6 +201,11 @@ const PageContent = () => {
       <Hardware
         inventario={dispositivo.inventario}
         atualizadoEm={dispositivo.inventarioEm}
+      />
+
+      <RenomearDispositivoDialog
+        dispositivo={renomearOpen ? dispositivo : null}
+        onOpenChange={setRenomearOpen}
       />
     </main>
   )

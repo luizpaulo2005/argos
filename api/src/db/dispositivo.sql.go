@@ -260,3 +260,21 @@ func (q *Queries) RemoverDispositivo(ctx context.Context, id string) (int64, err
 	}
 	return result.RowsAffected(), nil
 }
+
+const renomearDispositivo = `-- name: RenomearDispositivo :execrows
+UPDATE dispositivo SET nome = $2, "updatedAt" = now() WHERE id = $1
+`
+
+type RenomearDispositivoParams struct {
+	ID   string `json:"id"`
+	Nome string `json:"nome"`
+}
+
+// nome amigável dado no painel (ex: "PC do João"); o hostname segue vindo do agente
+func (q *Queries) RenomearDispositivo(ctx context.Context, arg RenomearDispositivoParams) (int64, error) {
+	result, err := q.db.Exec(ctx, renomearDispositivo, arg.ID, arg.Nome)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}

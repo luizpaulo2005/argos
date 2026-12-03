@@ -52,3 +52,7 @@ WHERE "tokenHash" = $1;
 
 -- name: RemoverDispositivo :execrows
 DELETE FROM dispositivo WHERE id = $1;
+
+-- nome amigável dado no painel (ex: "PC do João"); o hostname segue vindo do agente
+-- name: RenomearDispositivo :execrows
+UPDATE dispositivo SET nome = $2, "updatedAt" = now() WHERE id = $1;

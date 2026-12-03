@@ -15,13 +15,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { useDispositivos } from '@/hooks/use-dispositivos'
+import { type Dispositivo, useDispositivos } from '@/hooks/use-dispositivos'
 
 import { createColumns } from './columns'
 import { InstalarAgenteDialog } from './instalar-agente-dialog'
+import { RenomearDispositivoDialog } from './renomear-dispositivo-dialog'
 
 const PageContent = () => {
   const [instalarOpen, setInstalarOpen] = useState(false)
+  const [dispositivoToRename, setDispositivoToRename] =
+    useState<Dispositivo | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [dispositivoToDelete, setDispositivoToDelete] = useState<
     string | null
@@ -43,7 +46,10 @@ const PageContent = () => {
     }
   }
 
-  const columns = createColumns({ onDelete: handleDelete })
+  const columns = createColumns({
+    onRename: setDispositivoToRename,
+    onDelete: handleDelete,
+  })
 
   if (isLoading) {
     return <LoadingState message="Carregando dispositivos..." />
@@ -80,6 +86,11 @@ const PageContent = () => {
       />
 
       <InstalarAgenteDialog open={instalarOpen} onOpenChange={setInstalarOpen} />
+
+      <RenomearDispositivoDialog
+        dispositivo={dispositivoToRename}
+        onOpenChange={(open) => !open && setDispositivoToRename(null)}
+      />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>

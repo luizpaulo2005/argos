@@ -182,7 +182,11 @@ export interface paths {
         delete: operations["remover-dispositivo"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Renomear dispositivo
+         * @description Define um nome amigável; o hostname continua o que o agente informa
+         */
+        patch: operations["renomear-dispositivo"];
         trace?: never;
     };
     "/dispositivo/{id}/metricas": {
@@ -501,6 +505,15 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        RenomearDispositivoInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RenomearDispositivoInputBody.json
+             */
+            readonly $schema?: string;
+            nome: string;
+        };
         Sistema: {
             arquitetura: string;
             hostname: string;
@@ -815,6 +828,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "renomear-dispositivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenomearDispositivoInputBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
