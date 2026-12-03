@@ -53,13 +53,8 @@ func executarComando(tipo string) error {
 // O agente roda como root: o launchctl asuser + sudo -u abre a janela na sessão
 // do usuário. Não espera o clique (fecha sozinha em 60s)
 func avisarUsuarioMac(aviso string) {
-	saida, err := exec.Command("stat", "-f", "%u %Su", "/dev/console").Output()
-	if err != nil {
-		return
-	}
-	uid, usuario, _ := strings.Cut(strings.TrimSpace(string(saida)), " ")
-	// root = tela de login, ninguém para avisar
-	if usuario == "" || usuario == "root" {
+	uid, usuario, ok := usuarioConsole()
+	if !ok {
 		return
 	}
 
@@ -68,4 +63,15 @@ func avisarUsuarioMac(aviso string) {
 	if janela.Start() == nil {
 		go janela.Wait()
 	}
+}
+
+// usuarioConsole devolve o uid e o nome de quem está logado na tela do Mac.
+// root = tela de login, ninguém logado
+func usuarioConsole() (uid, usuario string, ok bool) {
+	saida, err := exec.Command("stat", "-f", "%u %Su", "/dev/console").Output()
+	if err != nil {
+		return "", "", false
+	}
+	uid, usuario, _ = strings.Cut(strings.TrimSpace(string(saida)), " ")
+	return uid, usuario, usuario != "" && usuario != "root"
 }

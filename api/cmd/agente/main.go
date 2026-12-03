@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	versao    = "0.7.1"
+	versao    = "1.0.0"
 	intervalo = 30 * time.Second
 	// hardware muda pouco: inventário ao iniciar e depois a cada 6h
 	intervaloInventario = 6 * time.Hour
@@ -35,6 +35,7 @@ type configuracao struct {
 
 type programa struct {
 	config configuracao
+	estado estado
 	parar  chan struct{}
 }
 
@@ -72,11 +73,47 @@ func main() {
 		if err := servico.Uninstall(); err != nil {
 			log.Fatalf("falha ao desinstalar: %v", err)
 		}
+		removerInicioBandeja()
 		_ = os.Remove(caminhoConfig())
+		_ = os.Remove(caminhoEstado())
 		fmt.Println("agente desinstalado")
+
+	// sem admin: versão, servidor e se está comunicando
+	case "status":
+		mostrarStatus()
+	// ícone na bandeja do usuário logado (Windows e Mac compilado no Mac)
+	case "bandeja":
+		executarBandeja()
+
+	// os três abaixo exigem administrador (a bandeja chama elevando)
+	case "servidor":
+		if len(os.Args) < 3 {
+			fmt.Println("uso: argos-agente servidor https://host:porta")
+			os.Exit(1)
+		}
+		if err := trocarServidor(servico, os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Println("servidor trocado e agente reiniciado")
+	case "parar":
+		if err := servico.Stop(); err != nil {
+			log.Fatalf("falha ao parar (rode como administrador): %v", err)
+		}
+		fmt.Println("agente parado (volta a rodar no próximo boot ou com: argos-agente iniciar)")
+	case "iniciar":
+		if err := servico.Start(); err != nil {
+			log.Fatalf("falha ao iniciar (rode como administrador): %v", err)
+		}
+		fmt.Println("agente iniciado")
+
 	default:
 		fmt.Println("uso: argos-agente instalar --servidor <url> --token-cadastro <token>")
 		fmt.Println("     argos-agente desinstalar")
+		fmt.Println("     argos-agente status")
+		fmt.Println("     argos-agente servidor <url>      (administrador)")
+		fmt.Println("     argos-agente parar | iniciar     (administrador)")
+		fmt.Println("     argos-agente bandeja")
 		fmt.Println("     argos-agente versao")
 		os.Exit(1)
 	}
@@ -137,7 +174,9 @@ func (p *programa) Start(_ service.Service) error {
 	}
 
 	limparAntigo()
+	garantirInicioBandeja()
 
+	p.estado = estado{Versao: versao, Servidor: p.config.Servidor}
 	p.parar = make(chan struct{})
 	go p.executar()
 	return nil
@@ -145,6 +184,9 @@ func (p *programa) Start(_ service.Service) error {
 
 func (p *programa) Stop(_ service.Service) error {
 	close(p.parar)
+	// a bandeja mostra "parado" na hora, sem esperar os 90s sem tentativa
+	p.estado.Parado = true
+	gravarEstado(p.estado)
 	return nil
 }
 
@@ -158,9 +200,15 @@ func (p *programa) executar() {
 	for {
 		// falha (api fora, rede caiu) só é registrada; a próxima coleta tenta de novo
 		comando, err := p.enviar(coletor)
+		p.estado.Tentativa = time.Now()
 		if err != nil {
 			log.Printf("falha ao enviar coleta: %v", err)
+			p.estado.UltimoErro = err.Error()
+		} else {
+			p.estado.UltimoEnvio = p.estado.Tentativa
+			p.estado.UltimoErro = ""
 		}
+		gravarEstado(p.estado)
 
 		// comando do painel, entregue na resposta da coleta
 		if comando != nil {
