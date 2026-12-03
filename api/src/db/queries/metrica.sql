@@ -2,8 +2,8 @@
 INSERT INTO metrica (
   "dispositivoId", "coletadoEm", "cpuUso", load1, "memoriaUsada",
   "memoriaTotal", "swapUsada", "swapTotal", "redeRecebidosBps",
-  "redeEnviadosBps"
-) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9);
+  "redeEnviadosBps", "temperaturaCpu"
+) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9, $10);
 
 -- Médias por faixa de tempo; a rota escolhe a faixa para o gráfico ter ~120 pontos
 -- name: ObterMetricas :many
@@ -19,7 +19,9 @@ SELECT
   max("memoriaTotal")::bigint AS "memoriaTotal",
   avg("swapUsada")::bigint AS "swapUsada",
   avg("redeRecebidosBps")::bigint AS "redeRecebidosBps",
-  avg("redeEnviadosBps")::bigint AS "redeEnviadosBps"
+  avg("redeEnviadosBps")::bigint AS "redeEnviadosBps",
+  -- 0 = sem sensor no período (avg ignora os nulos)
+  coalesce(avg("temperaturaCpu"), 0)::float8 AS "temperaturaCpu"
 FROM metrica
 WHERE "dispositivoId" = sqlc.arg(dispositivo_id)
   AND "coletadoEm" >= now() - sqlc.arg(periodo_segundos)::float8 * interval '1 second'

@@ -25,7 +25,8 @@ type Serie = {
 type GraficoMetricaProps = {
   titulo: string
   unidade: string
-  dados: Record<string, string | number>[]
+  // null = sem leitura naquele ponto (o gráfico deixa o buraco)
+  dados: Record<string, string | number | null>[]
   series: Serie[]
   periodoLongo: boolean
   dominio?: [number, number]

@@ -288,6 +288,11 @@ export interface components {
             /** Format: int64 */
             swapUsada: number;
             /**
+             * Format: double
+             * @description °C; 0 = sem sensor (agente 0.7.0+)
+             */
+            temperaturaCpu?: number;
+            /**
              * Format: int64
              * @description Segundos desde o boot
              */
@@ -511,6 +516,8 @@ export interface components {
             online: boolean;
             plataforma: string;
             sistema: string;
+            /** Format: double */
+            temperaturaCpu: number | null;
             /** Format: date-time */
             ultimoContato: string;
             /** Format: int64 */
@@ -532,6 +539,8 @@ export interface components {
             online: boolean;
             plataforma: string;
             sistema: string;
+            /** Format: double */
+            temperaturaCpu: number | null;
             /** Format: date-time */
             ultimoContato: string;
             versaoAgente: string;
@@ -553,6 +562,8 @@ export interface components {
             redeRecebidosBps: number;
             /** Format: int64 */
             swapUsada: number;
+            /** Format: double */
+            temperaturaCpu: number;
         };
         Processador: {
             /** Format: double */

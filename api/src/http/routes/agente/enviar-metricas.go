@@ -39,21 +39,28 @@ func enviarMetricas(api huma.API) {
 		amostra := input.Body
 		sistema := amostra.Sistema
 
+		// 0 = máquina sem sensor (ou agente antigo): grava nulo, não 0 °C
+		var temperatura *float64
+		if amostra.TemperaturaCpu > 0 {
+			temperatura = &amostra.TemperaturaCpu
+		}
+
 		id, err := db.Q.AtualizarDispositivo(ctx, db.AtualizarDispositivoParams{
-			TokenHash:     tokenHash,
-			Hostname:      sistema.Hostname,
-			Ip:            sistema.IP,
-			Sistema:       sistema.Sistema,
-			Plataforma:    sistema.Plataforma,
-			VersaoSistema: sistema.VersaoSistema,
-			Kernel:        sistema.Kernel,
-			Arquitetura:   sistema.Arquitetura,
-			VersaoAgente:  sistema.VersaoAgente,
-			CpuUso:        amostra.CpuUso,
-			MemoriaUsada:  amostra.MemoriaUsada,
-			MemoriaTotal:  amostra.MemoriaTotal,
-			Uptime:        amostra.Uptime,
-			Discos:        amostra.Discos,
+			TokenHash:      tokenHash,
+			Hostname:       sistema.Hostname,
+			Ip:             sistema.IP,
+			Sistema:        sistema.Sistema,
+			Plataforma:     sistema.Plataforma,
+			VersaoSistema:  sistema.VersaoSistema,
+			Kernel:         sistema.Kernel,
+			Arquitetura:    sistema.Arquitetura,
+			VersaoAgente:   sistema.VersaoAgente,
+			CpuUso:         amostra.CpuUso,
+			MemoriaUsada:   amostra.MemoriaUsada,
+			MemoriaTotal:   amostra.MemoriaTotal,
+			Uptime:         amostra.Uptime,
+			Discos:         amostra.Discos,
+			TemperaturaCpu: temperatura,
 		})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, huma.Error401Unauthorized("Token do agente inválido.")
@@ -72,6 +79,7 @@ func enviarMetricas(api huma.API) {
 			SwapTotal:        amostra.SwapTotal,
 			RedeRecebidosBps: amostra.RedeRecebidosBps,
 			RedeEnviadosBps:  amostra.RedeEnviadosBps,
+			TemperaturaCpu:   temperatura,
 		})
 		if err != nil {
 			return nil, err

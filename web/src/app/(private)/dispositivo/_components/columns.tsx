@@ -10,6 +10,7 @@ import type { Dispositivo } from '@/hooks/use-dispositivos'
 import {
   formatarBytes,
   formatarPorcentagem,
+  formatarTemperatura,
   formatarTempoRelativo,
 } from '@/lib/formatar'
 
@@ -93,6 +94,15 @@ const createColumns = ({
     cell: ({ row }) =>
       row.original.online
         ? `${formatarBytes(row.original.memoriaUsada)} / ${formatarBytes(row.original.memoriaTotal)}`
+        : '—',
+  },
+  {
+    id: 'temperaturaCpu',
+    accessorKey: 'temperaturaCpu',
+    header: 'Temp.',
+    cell: ({ row }) =>
+      row.original.online
+        ? formatarTemperatura(row.original.temperaturaCpu)
         : '—',
   },
   {

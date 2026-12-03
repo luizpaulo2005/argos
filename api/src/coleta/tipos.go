@@ -31,6 +31,7 @@ type Amostra struct {
 	RedeEnviadosBps  int64   `json:"redeEnviadosBps" doc:"Bytes por segundo"`
 	Uptime           int64   `json:"uptime" doc:"Segundos desde o boot"`
 	Discos           []Disco `json:"discos" maxItems:"64"`
+	TemperaturaCpu   float64 `json:"temperaturaCpu" required:"false" doc:"°C; 0 = sem sensor (agente 0.7.0+)"`
 }
 
 // Inventário de hardware: muda pouco, o agente envia ao iniciar e a cada 6h

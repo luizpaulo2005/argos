@@ -21,6 +21,7 @@ UPDATE dispositivo SET
   "memoriaTotal" = $12,
   uptime = $13,
   discos = $14,
+  "temperaturaCpu" = $15,
   "ultimoContato" = now(),
   "updatedAt" = now()
 WHERE "tokenHash" = $1
@@ -29,7 +30,7 @@ RETURNING id;
 -- name: ObterDispositivos :many
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
-  "memoriaUsada", "memoriaTotal", "ultimoContato",
+  "memoriaUsada", "memoriaTotal", "temperaturaCpu", "ultimoContato",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 ORDER BY nome;
@@ -38,7 +39,7 @@ ORDER BY nome;
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoSistema", kernel,
   arquitetura, "versaoAgente", "cpuUso", "memoriaUsada", "memoriaTotal",
-  uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
+  "temperaturaCpu", uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 WHERE id = $1;

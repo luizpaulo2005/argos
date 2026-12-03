@@ -20,6 +20,7 @@ import {
   formatarBytes,
   formatarDuracao,
   formatarPorcentagem,
+  formatarTemperatura,
   formatarTempoRelativo,
 } from '@/lib/formatar'
 
@@ -97,8 +98,11 @@ const PageContent = () => {
       : 0,
     recebido: (metrica.redeRecebidosBps * 8) / 1_000_000,
     enviado: (metrica.redeEnviadosBps * 8) / 1_000_000,
+    // 0 = sem sensor naquele intervalo
+    temperatura: metrica.temperaturaCpu || null,
   }))
   const periodoLongo = periodo === '7d' || periodo === '30d'
+  const temSensor = pontos.some((ponto) => ponto.temperatura !== null)
 
   return (
     <main className="space-y-4 p-6">
@@ -155,12 +159,16 @@ const PageContent = () => {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <Info titulo="CPU" valor={formatarPorcentagem(dispositivo.cpuUso)} />
         <Info
           titulo="Memória"
           valor={formatarPorcentagem(usoMemoria)}
           detalhe={`${formatarBytes(dispositivo.memoriaUsada)} de ${formatarBytes(dispositivo.memoriaTotal)}`}
+        />
+        <Info
+          titulo="Temperatura CPU"
+          valor={formatarTemperatura(dispositivo.temperaturaCpu)}
         />
         <Info titulo="Ligado há" valor={formatarDuracao(dispositivo.uptime)} />
         <Info
@@ -199,6 +207,21 @@ const PageContent = () => {
             { chave: 'enviado', rotulo: 'Enviado', cor: 'var(--chart-4)' },
           ]}
         />
+        {temSensor && (
+          <GraficoMetrica
+            titulo="Temperatura"
+            unidade="CPU em °C"
+            dados={pontos}
+            periodoLongo={periodoLongo}
+            series={[
+              {
+                chave: 'temperatura',
+                rotulo: 'CPU',
+                cor: 'var(--chart-5)',
+              },
+            ]}
+          />
+        )}
         <Discos discos={dispositivo.discos} />
       </div>
 

@@ -3,6 +3,8 @@ package coleta
 import (
 	"reflect"
 	"testing"
+
+	"github.com/shirou/gopsutil/v4/sensors"
 )
 
 const gb = int64(1 << 30)
@@ -186,5 +188,35 @@ func TestLerWmi(t *testing.T) {
 	}
 	if obtido := lerWmi(saida); !reflect.DeepEqual(obtido, esperado) {
 		t.Errorf("obteve %+v\nesperado %+v", obtido, esperado)
+	}
+}
+
+func TestMaiorTemperaturaCpu(t *testing.T) {
+	sensor := func(chave string, valor float64) sensors.TemperatureStat {
+		return sensors.TemperatureStat{SensorKey: chave, Temperature: valor}
+	}
+	casos := []struct {
+		nome     string
+		lista    []sensors.TemperatureStat
+		esperado float64
+	}{
+		{"apple silicon ignora calibração e sensor sem leitura", []sensors.TemperatureStat{
+			sensor("PMU tdie6", 42.2), sensor("PMU2 tdie3", 34.3), sensor("PMU tcal", 51.8),
+			sensor("PMU tdev1", -22), sensor("gas gauge battery", 26), sensor("NAND CH0 temp", 35),
+		}, 42.2},
+		{"linux intel prefere o pacote aos núcleos e ao nvme", []sensors.TemperatureStat{
+			sensor("coretemp_core_0", 61), sensor("coretemp_package_id_0", 58),
+			sensor("nvme_composite", 70), sensor("acpitz", 40),
+		}, 58},
+		{"linux amd", []sensors.TemperatureStat{sensor("k10temp_tctl", 55.5), sensor("acpitz", 30)}, 55.5},
+		{"mac intel", []sensors.TemperatureStat{sensor("TC0P", 48), sensor("TG0D", 60), sensor("TA0P", 0)}, 48},
+		{"windows zona acpi", []sensors.TemperatureStat{sensor(`ACPI\ThermalZone\TZ00_0`, 27.8)}, 27.8},
+		{"sem sensor de cpu", []sensors.TemperatureStat{sensor("nvme_composite", 40)}, 0},
+		{"sem sensores", nil, 0},
+	}
+	for _, caso := range casos {
+		if obtido := maiorTemperaturaCpu(caso.lista); obtido != caso.esperado {
+			t.Errorf("%s: obteve %v, esperado %v", caso.nome, obtido, caso.esperado)
+		}
 	}
 }

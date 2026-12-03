@@ -15,6 +15,10 @@ const formatarBytes = (bytes: number) => {
 const formatarPorcentagem = (valor: number) =>
   `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
 
+// nulo/0 = máquina sem sensor ou agente anterior à 0.7.0
+const formatarTemperatura = (celsius?: number | null) =>
+  celsius ? `${Math.round(celsius)} °C` : '—'
+
 const formatarDuracao = (segundos: number) => {
   const dias = Math.floor(segundos / 86400)
   const horas = Math.floor((segundos % 86400) / 3600)
@@ -41,5 +45,6 @@ export {
   formatarBytes,
   formatarDuracao,
   formatarPorcentagem,
+  formatarTemperatura,
   formatarTempoRelativo,
 }

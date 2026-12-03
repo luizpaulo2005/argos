@@ -66,6 +66,8 @@ func (c *Coletor) Coletar(servidor string) (Amostra, error) {
 		MemoriaTotal: int64(memoria.Total),
 		Uptime:       int64(info.Uptime),
 		Discos:       discos(),
+		// ponytail: só a CPU (maior sensor); lista completa por sensor se precisar
+		TemperaturaCpu: temperaturaCpu(),
 	}
 
 	if swap, err := mem.SwapMemory(); err == nil {

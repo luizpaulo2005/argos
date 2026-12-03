@@ -27,6 +27,7 @@ UPDATE dispositivo SET
   "memoriaTotal" = $12,
   uptime = $13,
   discos = $14,
+  "temperaturaCpu" = $15,
   "ultimoContato" = now(),
   "updatedAt" = now()
 WHERE "tokenHash" = $1
@@ -34,20 +35,21 @@ RETURNING id
 `
 
 type AtualizarDispositivoParams struct {
-	TokenHash     string         `json:"tokenHash"`
-	Hostname      string         `json:"hostname"`
-	Ip            string         `json:"ip"`
-	Sistema       string         `json:"sistema"`
-	Plataforma    string         `json:"plataforma"`
-	VersaoSistema string         `json:"versaoSistema"`
-	Kernel        string         `json:"kernel"`
-	Arquitetura   string         `json:"arquitetura"`
-	VersaoAgente  string         `json:"versaoAgente"`
-	CpuUso        float64        `json:"cpuUso"`
-	MemoriaUsada  int64          `json:"memoriaUsada"`
-	MemoriaTotal  int64          `json:"memoriaTotal"`
-	Uptime        int64          `json:"uptime"`
-	Discos        []coleta.Disco `json:"discos"`
+	TokenHash      string         `json:"tokenHash"`
+	Hostname       string         `json:"hostname"`
+	Ip             string         `json:"ip"`
+	Sistema        string         `json:"sistema"`
+	Plataforma     string         `json:"plataforma"`
+	VersaoSistema  string         `json:"versaoSistema"`
+	Kernel         string         `json:"kernel"`
+	Arquitetura    string         `json:"arquitetura"`
+	VersaoAgente   string         `json:"versaoAgente"`
+	CpuUso         float64        `json:"cpuUso"`
+	MemoriaUsada   int64          `json:"memoriaUsada"`
+	MemoriaTotal   int64          `json:"memoriaTotal"`
+	Uptime         int64          `json:"uptime"`
+	Discos         []coleta.Disco `json:"discos"`
+	TemperaturaCpu *float64       `json:"temperaturaCpu"`
 }
 
 // Chamado a cada coleta: renova o último contato e guarda o retrato mais recente
@@ -67,6 +69,7 @@ func (q *Queries) AtualizarDispositivo(ctx context.Context, arg AtualizarDisposi
 		arg.MemoriaTotal,
 		arg.Uptime,
 		arg.Discos,
+		arg.TemperaturaCpu,
 	)
 	var id string
 	err := row.Scan(&id)
@@ -137,33 +140,34 @@ const obterDispositivo = `-- name: ObterDispositivo :one
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoSistema", kernel,
   arquitetura, "versaoAgente", "cpuUso", "memoriaUsada", "memoriaTotal",
-  uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
+  "temperaturaCpu", uptime, discos, inventario, "inventarioEm", "ultimoContato", "createdAt",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 WHERE id = $1
 `
 
 type ObterDispositivoRow struct {
-	ID            string             `json:"id"`
-	Nome          string             `json:"nome"`
-	Hostname      string             `json:"hostname"`
-	Ip            string             `json:"ip"`
-	Sistema       string             `json:"sistema"`
-	Plataforma    string             `json:"plataforma"`
-	VersaoSistema string             `json:"versaoSistema"`
-	Kernel        string             `json:"kernel"`
-	Arquitetura   string             `json:"arquitetura"`
-	VersaoAgente  string             `json:"versaoAgente"`
-	CpuUso        float64            `json:"cpuUso"`
-	MemoriaUsada  int64              `json:"memoriaUsada"`
-	MemoriaTotal  int64              `json:"memoriaTotal"`
-	Uptime        int64              `json:"uptime"`
-	Discos        []coleta.Disco     `json:"discos"`
-	Inventario    *coleta.Inventario `json:"inventario"`
-	InventarioEm  *time.Time         `json:"inventarioEm"`
-	UltimoContato time.Time          `json:"ultimoContato"`
-	CreatedAt     time.Time          `json:"createdAt"`
-	Online        bool               `json:"online"`
+	ID             string             `json:"id"`
+	Nome           string             `json:"nome"`
+	Hostname       string             `json:"hostname"`
+	Ip             string             `json:"ip"`
+	Sistema        string             `json:"sistema"`
+	Plataforma     string             `json:"plataforma"`
+	VersaoSistema  string             `json:"versaoSistema"`
+	Kernel         string             `json:"kernel"`
+	Arquitetura    string             `json:"arquitetura"`
+	VersaoAgente   string             `json:"versaoAgente"`
+	CpuUso         float64            `json:"cpuUso"`
+	MemoriaUsada   int64              `json:"memoriaUsada"`
+	MemoriaTotal   int64              `json:"memoriaTotal"`
+	TemperaturaCpu *float64           `json:"temperaturaCpu"`
+	Uptime         int64              `json:"uptime"`
+	Discos         []coleta.Disco     `json:"discos"`
+	Inventario     *coleta.Inventario `json:"inventario"`
+	InventarioEm   *time.Time         `json:"inventarioEm"`
+	UltimoContato  time.Time          `json:"ultimoContato"`
+	CreatedAt      time.Time          `json:"createdAt"`
+	Online         bool               `json:"online"`
 }
 
 func (q *Queries) ObterDispositivo(ctx context.Context, id string) (ObterDispositivoRow, error) {
@@ -183,6 +187,7 @@ func (q *Queries) ObterDispositivo(ctx context.Context, id string) (ObterDisposi
 		&i.CpuUso,
 		&i.MemoriaUsada,
 		&i.MemoriaTotal,
+		&i.TemperaturaCpu,
 		&i.Uptime,
 		&i.Discos,
 		&i.Inventario,
@@ -197,25 +202,26 @@ func (q *Queries) ObterDispositivo(ctx context.Context, id string) (ObterDisposi
 const obterDispositivos = `-- name: ObterDispositivos :many
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
-  "memoriaUsada", "memoriaTotal", "ultimoContato",
+  "memoriaUsada", "memoriaTotal", "temperaturaCpu", "ultimoContato",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 ORDER BY nome
 `
 
 type ObterDispositivosRow struct {
-	ID            string    `json:"id"`
-	Nome          string    `json:"nome"`
-	Hostname      string    `json:"hostname"`
-	Ip            string    `json:"ip"`
-	Sistema       string    `json:"sistema"`
-	Plataforma    string    `json:"plataforma"`
-	VersaoAgente  string    `json:"versaoAgente"`
-	CpuUso        float64   `json:"cpuUso"`
-	MemoriaUsada  int64     `json:"memoriaUsada"`
-	MemoriaTotal  int64     `json:"memoriaTotal"`
-	UltimoContato time.Time `json:"ultimoContato"`
-	Online        bool      `json:"online"`
+	ID             string    `json:"id"`
+	Nome           string    `json:"nome"`
+	Hostname       string    `json:"hostname"`
+	Ip             string    `json:"ip"`
+	Sistema        string    `json:"sistema"`
+	Plataforma     string    `json:"plataforma"`
+	VersaoAgente   string    `json:"versaoAgente"`
+	CpuUso         float64   `json:"cpuUso"`
+	MemoriaUsada   int64     `json:"memoriaUsada"`
+	MemoriaTotal   int64     `json:"memoriaTotal"`
+	TemperaturaCpu *float64  `json:"temperaturaCpu"`
+	UltimoContato  time.Time `json:"ultimoContato"`
+	Online         bool      `json:"online"`
 }
 
 func (q *Queries) ObterDispositivos(ctx context.Context) ([]ObterDispositivosRow, error) {
@@ -238,6 +244,7 @@ func (q *Queries) ObterDispositivos(ctx context.Context) ([]ObterDispositivosRow
 			&i.CpuUso,
 			&i.MemoriaUsada,
 			&i.MemoriaTotal,
+			&i.TemperaturaCpu,
 			&i.UltimoContato,
 			&i.Online,
 		); err != nil {

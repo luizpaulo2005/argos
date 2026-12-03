@@ -14,20 +14,21 @@ const inserirMetrica = `-- name: InserirMetrica :exec
 INSERT INTO metrica (
   "dispositivoId", "coletadoEm", "cpuUso", load1, "memoriaUsada",
   "memoriaTotal", "swapUsada", "swapTotal", "redeRecebidosBps",
-  "redeEnviadosBps"
-) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9)
+  "redeEnviadosBps", "temperaturaCpu"
+) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9, $10)
 `
 
 type InserirMetricaParams struct {
-	DispositivoId    string  `json:"dispositivoId"`
-	CpuUso           float64 `json:"cpuUso"`
-	Load1            float64 `json:"load1"`
-	MemoriaUsada     int64   `json:"memoriaUsada"`
-	MemoriaTotal     int64   `json:"memoriaTotal"`
-	SwapUsada        int64   `json:"swapUsada"`
-	SwapTotal        int64   `json:"swapTotal"`
-	RedeRecebidosBps int64   `json:"redeRecebidosBps"`
-	RedeEnviadosBps  int64   `json:"redeEnviadosBps"`
+	DispositivoId    string   `json:"dispositivoId"`
+	CpuUso           float64  `json:"cpuUso"`
+	Load1            float64  `json:"load1"`
+	MemoriaUsada     int64    `json:"memoriaUsada"`
+	MemoriaTotal     int64    `json:"memoriaTotal"`
+	SwapUsada        int64    `json:"swapUsada"`
+	SwapTotal        int64    `json:"swapTotal"`
+	RedeRecebidosBps int64    `json:"redeRecebidosBps"`
+	RedeEnviadosBps  int64    `json:"redeEnviadosBps"`
+	TemperaturaCpu   *float64 `json:"temperaturaCpu"`
 }
 
 func (q *Queries) InserirMetrica(ctx context.Context, arg InserirMetricaParams) error {
@@ -41,6 +42,7 @@ func (q *Queries) InserirMetrica(ctx context.Context, arg InserirMetricaParams) 
 		arg.SwapTotal,
 		arg.RedeRecebidosBps,
 		arg.RedeEnviadosBps,
+		arg.TemperaturaCpu,
 	)
 	return err
 }
@@ -58,7 +60,9 @@ SELECT
   max("memoriaTotal")::bigint AS "memoriaTotal",
   avg("swapUsada")::bigint AS "swapUsada",
   avg("redeRecebidosBps")::bigint AS "redeRecebidosBps",
-  avg("redeEnviadosBps")::bigint AS "redeEnviadosBps"
+  avg("redeEnviadosBps")::bigint AS "redeEnviadosBps",
+  -- 0 = sem sensor no período (avg ignora os nulos)
+  coalesce(avg("temperaturaCpu"), 0)::float8 AS "temperaturaCpu"
 FROM metrica
 WHERE "dispositivoId" = $2
   AND "coletadoEm" >= now() - $3::float8 * interval '1 second'
@@ -81,6 +85,7 @@ type ObterMetricasRow struct {
 	SwapUsada        int64     `json:"swapUsada"`
 	RedeRecebidosBps int64     `json:"redeRecebidosBps"`
 	RedeEnviadosBps  int64     `json:"redeEnviadosBps"`
+	TemperaturaCpu   float64   `json:"temperaturaCpu"`
 }
 
 // Médias por faixa de tempo; a rota escolhe a faixa para o gráfico ter ~120 pontos
@@ -102,6 +107,7 @@ func (q *Queries) ObterMetricas(ctx context.Context, arg ObterMetricasParams) ([
 			&i.SwapUsada,
 			&i.RedeRecebidosBps,
 			&i.RedeEnviadosBps,
+			&i.TemperaturaCpu,
 		); err != nil {
 			return nil, err
 		}
