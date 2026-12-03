@@ -15,6 +15,9 @@ type Dispositivo = Resposta<'obter-dispositivos'>[number]
 type DetalheDispositivo = Resposta<'obter-dispositivo'>
 type Metrica = Resposta<'obter-metricas-dispositivo'>[number]
 type ComandoInstalacao = Resposta<'obter-comando-instalacao'>
+type TipoComando =
+  operations['enviar-comando']['requestBody']['content']['application/json']['tipo']
+type ResultadoAtualizacao = Resposta<'atualizar-agentes'>
 type Periodo = NonNullable<
   NonNullable<
     operations['obter-metricas-dispositivo']['parameters']['query']
@@ -74,6 +77,37 @@ const useDispositivos = () => {
     },
   })
 
+  const comando = useMutation<void, Error, { id: string; tipo: TipoComando }>({
+    mutationFn: async ({ id, tipo }) => {
+      await api.post(`dispositivo/${id}/comando`, { json: { tipo } })
+    },
+    onSuccess: (_, { tipo }) => {
+      const mensagens: Record<TipoComando, string> = {
+        desligar: 'O dispositivo desliga em até 1 minuto e meio.',
+        reiniciar: 'O dispositivo reinicia em até 1 minuto e meio.',
+        atualizar: 'O agente confere a atualização em até 30 segundos.',
+      }
+      toast.success(mensagens[tipo])
+    },
+    onError(error) {
+      toast.error(error.message)
+    },
+  })
+
+  const atualizarAgentes = useMutation<ResultadoAtualizacao, Error>({
+    mutationFn: () =>
+      api.post('dispositivo/atualizar-agentes').json<ResultadoAtualizacao>(),
+    onSuccess: ({ enviados, ignorados }) => {
+      toast.success(
+        `${enviados} agente(s) vão conferir a atualização em até 30 segundos.` +
+          (ignorados ? ` ${ignorados} offline ou anteriores à 0.5.0.` : ''),
+      )
+    },
+    onError(error) {
+      toast.error(error.message)
+    },
+  })
+
   const remove = useMutation<void, Error, string>({
     mutationFn: async (id) => {
       await api.delete(`dispositivo/${id}`)
@@ -87,7 +121,16 @@ const useDispositivos = () => {
     },
   })
 
-  return { list, get, metricas, comandoInstalacao, rename, remove }
+  return {
+    list,
+    get,
+    metricas,
+    comandoInstalacao,
+    rename,
+    comando,
+    atualizarAgentes,
+    remove,
+  }
 }
 
 export {
@@ -96,5 +139,6 @@ export {
   type Dispositivo,
   type Metrica,
   type Periodo,
+  type TipoComando,
   useDispositivos,
 }

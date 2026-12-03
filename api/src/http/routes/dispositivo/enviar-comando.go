@@ -1,0 +1,77 @@
+package dispositivo
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/jackc/pgx/v5"
+
+	"argos/src/db"
+	"argos/src/http/middlewares"
+)
+
+// primeira versão do agente que executa comandos
+const versaoComandos = "0.5.0"
+
+type enviarComandoInput struct {
+	ID   string `path:"id" format:"uuid"`
+	Body struct {
+		Tipo string `json:"tipo" enum:"desligar,reiniciar,atualizar"`
+	}
+}
+
+func enviarComando(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID:   "enviar-comando",
+		Method:        http.MethodPost,
+		Path:          "/dispositivo/{id}/comando",
+		Tags:          []string{"dispositivo"},
+		Summary:       "Enviar comando",
+		Description:   "O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora",
+		DefaultStatus: http.StatusNoContent,
+		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+	}, func(ctx context.Context, input *enviarComandoInput) (*struct{}, error) {
+		dispositivo, err := db.Q.ObterDispositivo(ctx, input.ID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, huma.Error404NotFound("Dispositivo não encontrado.")
+		}
+		if err != nil {
+			return nil, err
+		}
+
+		// comando para offline expiraria em 5 min sem ninguém buscar
+		if !dispositivo.Online {
+			return nil, huma.Error400BadRequest("O dispositivo está offline.")
+		}
+		if !versaoAtende(dispositivo.VersaoAgente, versaoComandos) {
+			return nil, huma.Error400BadRequest("Agente " + dispositivo.VersaoAgente + " não executa comandos; aguarde a atualização automática (até 1h).")
+		}
+
+		usuario := middlewares.Usuario(ctx)
+		return nil, db.Q.CriarComando(ctx, db.CriarComandoParams{
+			DispositivoId: input.ID,
+			Tipo:          input.Body.Tipo,
+			SolicitadoPor: &usuario,
+		})
+	})
+}
+
+// versaoAtende compara versões "x.y.z" número a número ("0.10.0" >= "0.5.0")
+func versaoAtende(versao, minima string) bool {
+	partes, partesMinima := strings.Split(versao, "."), strings.Split(minima, ".")
+	for i := range partesMinima {
+		numero, numeroMinimo := 0, 0
+		if i < len(partes) {
+			numero, _ = strconv.Atoi(partes[i])
+		}
+		numeroMinimo, _ = strconv.Atoi(partesMinima[i])
+		if numero != numeroMinimo {
+			return numero > numeroMinimo
+		}
+	}
+	return true
+}

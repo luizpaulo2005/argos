@@ -1,6 +1,7 @@
 package middlewares
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -22,7 +23,7 @@ func Auth(api huma.API) func(huma.Context, func(huma.Context)) {
 			return
 		}
 
-		_, err := db.Q.ObterSessao(ctx.Context(), token)
+		usuario, err := db.Q.ObterSessao(ctx.Context(), token)
 		if errors.Is(err, pgx.ErrNoRows) {
 			huma.WriteErr(api, ctx, http.StatusUnauthorized, "Sessão expirada.")
 			return
@@ -32,6 +33,14 @@ func Auth(api huma.API) func(huma.Context, func(huma.Context)) {
 			return
 		}
 
-		proximo(ctx)
+		proximo(huma.WithValue(ctx, chaveUsuario{}, usuario))
 	}
+}
+
+type chaveUsuario struct{}
+
+// Usuario devolve o id do usuário logado (rotas com o middleware Auth)
+func Usuario(ctx context.Context) string {
+	usuario, _ := ctx.Value(chaveUsuario{}).(string)
+	return usuario
 }

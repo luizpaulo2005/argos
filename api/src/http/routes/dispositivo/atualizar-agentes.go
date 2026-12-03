@@ -1,0 +1,54 @@
+package dispositivo
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"argos/src/db"
+	"argos/src/http/middlewares"
+)
+
+type atualizarAgentesOutput struct {
+	Body struct {
+		Enviados  int `json:"enviados" doc:"Dispositivos online que vão conferir a atualização agora"`
+		Ignorados int `json:"ignorados" doc:"Offline ou agente anterior à 0.5.0 (atualizam sozinhos em até 1h)"`
+	}
+}
+
+func atualizarAgentes(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "atualizar-agentes",
+		Method:      http.MethodPost,
+		Path:        "/dispositivo/atualizar-agentes",
+		Tags:        []string{"dispositivo"},
+		Summary:     "Atualizar agentes",
+		Description: "Manda todos os agentes online conferirem a atualização agora; quem já tem o binário atual não baixa nada",
+		Middlewares: huma.Middlewares{middlewares.Auth(api)},
+	}, func(ctx context.Context, _ *struct{}) (*atualizarAgentesOutput, error) {
+		dispositivos, err := db.Q.ObterDispositivos(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		usuario := middlewares.Usuario(ctx)
+		resposta := &atualizarAgentesOutput{}
+		for _, dispositivo := range dispositivos {
+			if !dispositivo.Online || !versaoAtende(dispositivo.VersaoAgente, versaoComandos) {
+				resposta.Body.Ignorados++
+				continue
+			}
+			err := db.Q.CriarComando(ctx, db.CriarComandoParams{
+				DispositivoId: dispositivo.ID,
+				Tipo:          "atualizar",
+				SolicitadoPor: &usuario,
+			})
+			if err != nil {
+				return nil, err
+			}
+			resposta.Body.Enviados++
+		}
+		return resposta, nil
+	})
+}

@@ -36,6 +36,16 @@ type Alerta struct {
 	ResolvidoEm   *time.Time `json:"resolvidoEm"`
 }
 
+type Comando struct {
+	ID            string     `json:"id"`
+	DispositivoId string     `json:"dispositivoId"`
+	Tipo          string     `json:"tipo"`
+	SolicitadoPor *string    `json:"solicitadoPor"`
+	Status        string     `json:"status"`
+	EnviadoEm     *time.Time `json:"enviadoEm"`
+	CreatedAt     time.Time  `json:"createdAt"`
+}
+
 type Dispositivo struct {
 	ID            string             `json:"id"`
 	Nome          string             `json:"nome"`

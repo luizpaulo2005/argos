@@ -96,6 +96,14 @@ const createColumns = ({
         : '—',
   },
   {
+    id: 'versaoAgente',
+    accessorKey: 'versaoAgente',
+    header: 'Agente',
+    cell: ({ row }) => (
+      <span className="font-mono text-sm">{row.original.versaoAgente}</span>
+    ),
+  },
+  {
     id: 'ultimoContato',
     accessorKey: 'ultimoContato',
     header: 'Último contato',

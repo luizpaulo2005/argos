@@ -196,8 +196,8 @@ func (q *Queries) ObterDispositivo(ctx context.Context, id string) (ObterDisposi
 
 const obterDispositivos = `-- name: ObterDispositivos :many
 SELECT
-  id, nome, hostname, ip, sistema, plataforma, "cpuUso", "memoriaUsada",
-  "memoriaTotal", "ultimoContato",
+  id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
+  "memoriaUsada", "memoriaTotal", "ultimoContato",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 ORDER BY nome
@@ -210,6 +210,7 @@ type ObterDispositivosRow struct {
 	Ip            string    `json:"ip"`
 	Sistema       string    `json:"sistema"`
 	Plataforma    string    `json:"plataforma"`
+	VersaoAgente  string    `json:"versaoAgente"`
 	CpuUso        float64   `json:"cpuUso"`
 	MemoriaUsada  int64     `json:"memoriaUsada"`
 	MemoriaTotal  int64     `json:"memoriaTotal"`
@@ -233,6 +234,7 @@ func (q *Queries) ObterDispositivos(ctx context.Context) ([]ObterDispositivosRow
 			&i.Ip,
 			&i.Sistema,
 			&i.Plataforma,
+			&i.VersaoAgente,
 			&i.CpuUso,
 			&i.MemoriaUsada,
 			&i.MemoriaTotal,

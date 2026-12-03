@@ -87,3 +87,13 @@ type Inventario struct {
 	DiscosFisicos []DiscoFisico   `json:"discosFisicos" maxItems:"64" required:"false" doc:"Agente 0.3.0+"`
 	Monitores     []Monitor       `json:"monitores" maxItems:"16" required:"false" doc:"Agente 0.3.0+"`
 }
+
+// Comando do painel que a api devolve na resposta das métricas (agente 0.5.0+)
+type Comando struct {
+	ID   string `json:"id"`
+	Tipo string `json:"tipo" enum:"desligar,reiniciar,atualizar"`
+}
+
+type RespostaMetricas struct {
+	Comando *Comando `json:"comando,omitempty" doc:"Comando pendente para o agente executar"`
+}

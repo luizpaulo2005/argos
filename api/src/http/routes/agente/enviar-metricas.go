@@ -12,6 +12,10 @@ import (
 	"argos/src/db"
 )
 
+type enviarMetricasOutput struct {
+	Body coleta.RespostaMetricas
+}
+
 type enviarMetricasInput struct {
 	Authorization string `header:"Authorization" required:"true" doc:"Bearer <token do agente>"`
 	Body          coleta.Amostra
@@ -24,9 +28,9 @@ func enviarMetricas(api huma.API) {
 		Path:          "/agente/metricas",
 		Tags:          []string{"agente"},
 		Summary:       "Enviar métricas",
-		Description:   "Recebe a coleta do agente (a cada 30s)",
-		DefaultStatus: http.StatusNoContent,
-	}, func(ctx context.Context, input *enviarMetricasInput) (*struct{}, error) {
+		Description:   "Recebe a coleta do agente (a cada 30s) e devolve o comando pendente, se houver",
+		DefaultStatus: http.StatusOK,
+	}, func(ctx context.Context, input *enviarMetricasInput) (*enviarMetricasOutput, error) {
 		tokenHash, err := hashDoCabecalho(input.Authorization)
 		if err != nil {
 			return nil, err
@@ -69,6 +73,20 @@ func enviarMetricas(api huma.API) {
 			RedeRecebidosBps: amostra.RedeRecebidosBps,
 			RedeEnviadosBps:  amostra.RedeEnviadosBps,
 		})
-		return nil, err
+		if err != nil {
+			return nil, err
+		}
+
+		// agente antigo ignora o corpo da resposta: a api só envia comando para 0.5.0+
+		resposta := &enviarMetricasOutput{}
+		comando, err := db.Q.RetirarComando(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return resposta, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		resposta.Body.Comando = &coleta.Comando{ID: comando.ID, Tipo: comando.Tipo}
+		return resposta, nil
 	})
 }

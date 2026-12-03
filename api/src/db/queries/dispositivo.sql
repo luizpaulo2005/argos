@@ -28,8 +28,8 @@ RETURNING id;
 
 -- name: ObterDispositivos :many
 SELECT
-  id, nome, hostname, ip, sistema, plataforma, "cpuUso", "memoriaUsada",
-  "memoriaTotal", "ultimoContato",
+  id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
+  "memoriaUsada", "memoriaTotal", "ultimoContato",
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 ORDER BY nome;

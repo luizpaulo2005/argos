@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2 } from 'lucide-react'
+import { Loader2, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 
 import { DataTable } from '@/components/data-table'
@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
 import { type Dispositivo, useDispositivos } from '@/hooks/use-dispositivos'
 
 import { createColumns } from './columns'
@@ -30,7 +31,11 @@ const PageContent = () => {
     string | null
   >(null)
 
-  const { list, remove: removeDispositivo } = useDispositivos()
+  const {
+    list,
+    atualizarAgentes,
+    remove: removeDispositivo,
+  } = useDispositivos()
   const { data: dispositivos = [], error, isLoading } = list()
 
   const handleDelete = (dispositivoId: string) => {
@@ -83,7 +88,21 @@ const PageContent = () => {
         searchFields={['nome', 'hostname', 'ip', 'plataforma']}
         onCreateNew={() => setInstalarOpen(true)}
         createLabel="Adicionar dispositivo"
-      />
+      >
+        {/* agentes já atualizados recebem 304 e não baixam nada */}
+        <Button
+          variant="outline"
+          onClick={() => atualizarAgentes.mutate()}
+          disabled={atualizarAgentes.isPending}
+        >
+          {atualizarAgentes.isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <RefreshCw className="size-4" />
+          )}
+          Atualizar agentes
+        </Button>
+      </DataTable>
 
       <InstalarAgenteDialog open={instalarOpen} onOpenChange={setInstalarOpen} />
 

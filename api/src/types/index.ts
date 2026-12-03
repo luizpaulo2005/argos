@@ -75,7 +75,7 @@ export interface paths {
         put?: never;
         /**
          * Enviar métricas
-         * @description Recebe a coleta do agente (a cada 30s)
+         * @description Recebe a coleta do agente (a cada 30s) e devolve o comando pendente, se houver
          */
         post: operations["enviar-metricas"];
         delete?: never;
@@ -161,6 +161,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dispositivo/atualizar-agentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Atualizar agentes
+         * @description Manda todos os agentes online conferirem a atualização agora; quem já tem o binário atual não baixa nada
+         */
+        post: operations["atualizar-agentes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dispositivo/{id}": {
         parameters: {
             query?: never;
@@ -187,6 +207,26 @@ export interface paths {
          * @description Define um nome amigável; o hostname continua o que o agente informa
          */
         patch: operations["renomear-dispositivo"];
+        trace?: never;
+    };
+    "/dispositivo/{id}/comando": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar comando
+         * @description O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora
+         */
+        post: operations["enviar-comando"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/dispositivo/{id}/metricas": {
@@ -253,6 +293,24 @@ export interface components {
              */
             uptime: number;
         };
+        AtualizarAgentesOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/AtualizarAgentesOutputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Dispositivos online que vão conferir a atualização agora
+             */
+            enviados: number;
+            /**
+             * Format: int64
+             * @description Offline ou agente anterior à 0.5.0 (atualizam sozinhos em até 1h)
+             */
+            ignorados: number;
+        };
         AtualizarRegraAlertaInputBody: {
             /**
              * Format: uri
@@ -293,6 +351,11 @@ export interface components {
             /** @description Token exclusivo do dispositivo, enviado em cada coleta */
             token: string;
         };
+        Comando: {
+            id: string;
+            /** @enum {string} */
+            tipo: "desligar" | "reiniciar" | "atualizar";
+        };
         Disco: {
             /** @description Ponto de montagem (/, C:) */
             ponto: string;
@@ -319,6 +382,16 @@ export interface components {
             tamanho: number;
             /** @description NVMe, SSD ou HDD (vazio se o sistema não informar) */
             tipo: string;
+        };
+        EnviarComandoInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/EnviarComandoInputBody.json
+             */
+            readonly $schema?: string;
+            /** @enum {string} */
+            tipo: "desligar" | "reiniciar" | "atualizar";
         };
         ErroApi: {
             /**
@@ -461,6 +534,7 @@ export interface components {
             sistema: string;
             /** Format: date-time */
             ultimoContato: string;
+            versaoAgente: string;
         };
         ObterMetricasRow: {
             /** Format: double */
@@ -513,6 +587,16 @@ export interface components {
              */
             readonly $schema?: string;
             nome: string;
+        };
+        RespostaMetricas: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/schemas/RespostaMetricas.json
+             */
+            readonly $schema?: string;
+            /** @description Comando pendente para o agente executar */
+            comando?: components["schemas"]["Comando"];
         };
         Sistema: {
             arquitetura: string;
@@ -646,12 +730,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RespostaMetricas"];
+                };
             };
             /** @description Error */
             default: {
@@ -787,6 +873,35 @@ export interface operations {
             };
         };
     };
+    "atualizar-agentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtualizarAgentesOutputBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
     "obter-dispositivo": {
         parameters: {
             query?: never;
@@ -859,6 +974,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RenomearDispositivoInputBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroApi"];
+                };
+            };
+        };
+    };
+    "enviar-comando": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnviarComandoInputBody"];
             };
         };
         responses: {

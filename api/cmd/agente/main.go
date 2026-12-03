@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -19,7 +20,7 @@ import (
 )
 
 const (
-	versao    = "0.4.0"
+	versao    = "0.5.0"
 	intervalo = 30 * time.Second
 	// hardware muda pouco: inventário ao iniciar e depois a cada 6h
 	intervaloInventario = 6 * time.Hour
@@ -156,8 +157,19 @@ func (p *programa) executar() {
 
 	for {
 		// falha (api fora, rede caiu) só é registrada; a próxima coleta tenta de novo
-		if err := p.enviar(coletor); err != nil {
+		comando, err := p.enviar(coletor)
+		if err != nil {
 			log.Printf("falha ao enviar coleta: %v", err)
+		}
+
+		// comando do painel, entregue na resposta da coleta
+		if comando != nil {
+			if comando.Tipo == "atualizar" {
+				// zera o relógio: a verificação de atualização logo abaixo roda agora
+				ultimaAtualizacao = time.Time{}
+			} else if err := executarComando(comando.Tipo); err != nil {
+				log.Printf("falha ao executar %s: %v", comando.Tipo, err)
+			}
 		}
 
 		if time.Since(ultimoInventario) >= intervaloInventario {
@@ -184,12 +196,17 @@ func (p *programa) executar() {
 	}
 }
 
-func (p *programa) enviar(coletor *coleta.Coletor) error {
+func (p *programa) enviar(coletor *coleta.Coletor) (*coleta.Comando, error) {
 	amostra, err := coletor.Coletar(p.config.Servidor)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return postar(p.config.Servidor+"/agente/metricas", p.config.Token, amostra, nil)
+
+	var resposta coleta.RespostaMetricas
+	if err := postar(p.config.Servidor+"/agente/metricas", p.config.Token, amostra, &resposta); err != nil {
+		return nil, err
+	}
+	return resposta.Comando, nil
 }
 
 func postar(url, token string, corpo, resposta any) error {
@@ -220,7 +237,11 @@ func postar(url, token string, corpo, resposta any) error {
 	if resposta == nil {
 		return nil
 	}
-	return json.NewDecoder(retorno.Body).Decode(resposta)
+	// api antiga responde 204 sem corpo: nada a ler não é erro
+	if err := json.NewDecoder(retorno.Body).Decode(resposta); err != nil && !errors.Is(err, io.EOF) {
+		return err
+	}
+	return nil
 }
 
 // ponytail: config ao lado do executável; mover para /etc e ProgramData se instalar em outro lugar virar problema

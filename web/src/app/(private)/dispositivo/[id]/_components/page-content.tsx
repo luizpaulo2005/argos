@@ -25,6 +25,7 @@ import {
 
 import { DispositivoStatusBadge } from '../../_components/dispositivo-badges'
 import { RenomearDispositivoDialog } from '../../_components/renomear-dispositivo-dialog'
+import { Comandos } from './comandos'
 import { Discos } from './discos'
 import { GraficoMetrica } from './grafico-metrica'
 import { Hardware } from './hardware'
@@ -132,23 +133,26 @@ const PageContent = () => {
           </p>
         </div>
 
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          value={periodo}
-          onValueChange={(valor) => valor && setPeriodo(valor as Periodo)}
-        >
-          {periodos.map((item) => (
-            <ToggleGroupItem
-              key={item.valor}
-              value={item.valor}
-              aria-label={item.rotulo}
-              className="px-3"
-            >
-              {item.valor}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <div className="flex flex-wrap items-center gap-2">
+          <Comandos dispositivo={dispositivo} />
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={periodo}
+            onValueChange={(valor) => valor && setPeriodo(valor as Periodo)}
+          >
+            {periodos.map((item) => (
+              <ToggleGroupItem
+                key={item.valor}
+                value={item.valor}
+                aria-label={item.rotulo}
+                className="px-3"
+              >
+                {item.valor}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
