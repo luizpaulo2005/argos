@@ -22,7 +22,7 @@ const regraSchema = z.object({
   limite: z
     .number({ error: 'Informe um número' })
     .min(0, { error: 'Mínimo 0' })
-    .max(100, { error: 'Máximo 100' }),
+    .max(150, { error: 'Máximo 150' }),
   minutos: z
     .number({ error: 'Informe um número' })
     .int({ error: 'Use minutos inteiros' })
@@ -36,7 +36,13 @@ type RegraFormData = z.infer<typeof regraSchema>
 // o que cada regra usa: offline não tem limite, disco não tem tempo
 const textos: Record<
   string,
-  { titulo: string; descricao: string; limite: boolean; minutos: boolean }
+  {
+    titulo: string
+    descricao: string
+    limite: boolean
+    minutos: boolean
+    unidade?: string
+  }
 > = {
   offline: {
     titulo: 'Offline',
@@ -61,6 +67,13 @@ const textos: Record<
     descricao: 'Qualquer partição acima do limite na última coleta',
     limite: true,
     minutos: false,
+  },
+  temperatura: {
+    titulo: 'Temperatura',
+    descricao: 'CPU acima do limite em todas as coletas do período',
+    limite: true,
+    minutos: true,
+    unidade: '°C',
   },
 }
 
@@ -101,7 +114,7 @@ const RegraForm = ({ regra }: { regra: RegraAlerta }) => {
         {texto?.limite && (
           <>
             <Label htmlFor={id('limite')} className="text-xs">
-              Limite (%)
+              Limite ({texto.unidade ?? '%'})
             </Label>
             <Input
               id={id('limite')}

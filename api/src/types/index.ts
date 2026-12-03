@@ -326,7 +326,7 @@ export interface components {
             ativo: boolean;
             /**
              * Format: double
-             * @description Percentual (ignorado no offline)
+             * @description Percentual; °C na temperatura (ignorado no offline)
              */
             limite: number;
             /**
@@ -827,7 +827,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                tipo: "offline" | "cpu" | "memoria" | "disco";
+                tipo: "offline" | "cpu" | "memoria" | "disco" | "temperatura";
             };
             cookie?: never;
         };

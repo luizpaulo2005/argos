@@ -62,6 +62,10 @@ func avaliar(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	temperatura, err := minimosRecentes(ctx, regras["temperatura"].Minutos)
+	if err != nil {
+		return err
+	}
 
 	violacoes := map[chave]violacao{}
 	offline := map[string]bool{}
@@ -88,6 +92,13 @@ func avaliar(ctx context.Context) error {
 		if regra := regras["memoria"]; regra.Ativo {
 			if minimo, ok := memoria[dispositivo.ID]; ok && janelaCompleta(minimo.Amostras, regra.Minutos) && minimo.MemoriaMinima >= regra.Limite {
 				registrar("memoria", "", minimo.MemoriaMinima)
+			}
+		}
+
+		if regra := regras["temperatura"]; regra.Ativo {
+			// sem sensor a mínima é 0 e nunca passa do limite
+			if minimo, ok := temperatura[dispositivo.ID]; ok && janelaCompleta(minimo.Amostras, regra.Minutos) && minimo.TemperaturaMinima >= regra.Limite {
+				registrar("temperatura", "", minimo.TemperaturaMinima)
 			}
 		}
 
@@ -172,7 +183,7 @@ func janelaCompleta(amostras, minutos int32) bool {
 	return amostras >= max(1, minutos*2-1)
 }
 
-var recursos = map[string]string{"cpu": "CPU", "memoria": "Memória", "disco": "Disco"}
+var recursos = map[string]string{"cpu": "CPU", "memoria": "Memória", "disco": "Disco", "temperatura": "Temperatura da CPU"}
 
 func mensagem(dispositivo, tipo, alvo string, valor float64, aberto bool) string {
 	if tipo == "offline" {
@@ -187,7 +198,11 @@ func mensagem(dispositivo, tipo, alvo string, valor float64, aberto bool) string
 		recurso += " " + alvo
 	}
 	if aberto {
-		return fmt.Sprintf("🔴 %s: %s em %.0f%%", dispositivo, recurso, valor)
+		unidade := "%"
+		if tipo == "temperatura" {
+			unidade = " °C"
+		}
+		return fmt.Sprintf("🔴 %s: %s em %.0f%s", dispositivo, recurso, valor, unidade)
 	}
 	return fmt.Sprintf("✅ %s: %s voltou ao normal", dispositivo, recurso)
 }

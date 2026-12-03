@@ -29,6 +29,7 @@ func TestMensagem(t *testing.T) {
 		{mensagem("srv", "cpu", "", 95.4, true), "🔴 srv: CPU em 95%"},
 		{mensagem("srv", "disco", "C:", 91, true), "🔴 srv: Disco C: em 91%"},
 		{mensagem("srv", "memoria", "", 0, false), "✅ srv: Memória voltou ao normal"},
+		{mensagem("srv", "temperatura", "", 88.4, true), "🔴 srv: Temperatura da CPU em 88 °C"},
 	}
 	for _, caso := range casos {
 		if caso[0] != caso[1] {

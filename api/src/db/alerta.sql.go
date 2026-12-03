@@ -206,17 +206,20 @@ SELECT
   "dispositivoId",
   count(*)::integer AS amostras,
   min("cpuUso")::double precision AS "cpuMinimo",
-  coalesce(min("memoriaUsada"::double precision * 100 / nullif("memoriaTotal", 0)), 0)::double precision AS "memoriaMinima"
+  coalesce(min("memoriaUsada"::double precision * 100 / nullif("memoriaTotal", 0)), 0)::double precision AS "memoriaMinima",
+  -- 0 = sem sensor na janela (min ignora os nulos)
+  coalesce(min("temperaturaCpu"), 0)::double precision AS "temperaturaMinima"
 FROM metrica
 WHERE "coletadoEm" > now() - make_interval(mins => $1::integer)
 GROUP BY "dispositivoId"
 `
 
 type ObterMinimosRecentesRow struct {
-	DispositivoId string  `json:"dispositivoId"`
-	Amostras      int32   `json:"amostras"`
-	CpuMinimo     float64 `json:"cpuMinimo"`
-	MemoriaMinima float64 `json:"memoriaMinima"`
+	DispositivoId     string  `json:"dispositivoId"`
+	Amostras          int32   `json:"amostras"`
+	CpuMinimo         float64 `json:"cpuMinimo"`
+	MemoriaMinima     float64 `json:"memoriaMinima"`
+	TemperaturaMinima float64 `json:"temperaturaMinima"`
 }
 
 // Menor uso na janela: acima do limite em todas as coletas = alerta
@@ -234,6 +237,7 @@ func (q *Queries) ObterMinimosRecentes(ctx context.Context, minutos int32) ([]Ob
 			&i.Amostras,
 			&i.CpuMinimo,
 			&i.MemoriaMinima,
+			&i.TemperaturaMinima,
 		); err != nil {
 			return nil, err
 		}
@@ -248,7 +252,7 @@ func (q *Queries) ObterMinimosRecentes(ctx context.Context, minutos int32) ([]Ob
 const obterRegrasAlerta = `-- name: ObterRegrasAlerta :many
 SELECT tipo, limite, minutos, ativo, "updatedAt"
 FROM "regraAlerta"
-ORDER BY array_position(ARRAY['offline', 'cpu', 'memoria', 'disco'], tipo)
+ORDER BY array_position(ARRAY['offline', 'cpu', 'memoria', 'disco', 'temperatura'], tipo)
 `
 
 func (q *Queries) ObterRegrasAlerta(ctx context.Context) ([]RegraAlerta, error) {

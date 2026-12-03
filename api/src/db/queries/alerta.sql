@@ -1,7 +1,7 @@
 -- name: ObterRegrasAlerta :many
 SELECT tipo, limite, minutos, ativo, "updatedAt"
 FROM "regraAlerta"
-ORDER BY array_position(ARRAY['offline', 'cpu', 'memoria', 'disco'], tipo);
+ORDER BY array_position(ARRAY['offline', 'cpu', 'memoria', 'disco', 'temperatura'], tipo);
 
 -- name: AtualizarRegraAlerta :execrows
 UPDATE "regraAlerta" SET
@@ -35,7 +35,9 @@ SELECT
   "dispositivoId",
   count(*)::integer AS amostras,
   min("cpuUso")::double precision AS "cpuMinimo",
-  coalesce(min("memoriaUsada"::double precision * 100 / nullif("memoriaTotal", 0)), 0)::double precision AS "memoriaMinima"
+  coalesce(min("memoriaUsada"::double precision * 100 / nullif("memoriaTotal", 0)), 0)::double precision AS "memoriaMinima",
+  -- 0 = sem sensor na janela (min ignora os nulos)
+  coalesce(min("temperaturaCpu"), 0)::double precision AS "temperaturaMinima"
 FROM metrica
 WHERE "coletadoEm" > now() - make_interval(mins => sqlc.arg(minutos)::integer)
 GROUP BY "dispositivoId";

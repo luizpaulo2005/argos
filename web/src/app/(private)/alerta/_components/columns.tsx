@@ -6,13 +6,18 @@ import Link from 'next/link'
 import type { DataTableFeatures } from '@/components/data-table'
 import { Badge } from '@/components/ui/badge'
 import type { Alerta } from '@/hooks/use-alertas'
-import { formatarPorcentagem, formatarTempoRelativo } from '@/lib/formatar'
+import {
+  formatarPorcentagem,
+  formatarTemperatura,
+  formatarTempoRelativo,
+} from '@/lib/formatar'
 
 const nomes: Record<string, string> = {
   offline: 'Offline',
   cpu: 'CPU',
   memoria: 'Memória',
   disco: 'Disco',
+  temperatura: 'Temperatura',
 }
 
 const columns: ColumnDef<DataTableFeatures, Alerta>[] = [
@@ -42,10 +47,13 @@ const columns: ColumnDef<DataTableFeatures, Alerta>[] = [
     id: 'valor',
     accessorKey: 'valor',
     header: 'Valor',
-    cell: ({ row }) =>
-      row.original.tipo === 'offline'
-        ? '—'
-        : formatarPorcentagem(row.original.valor),
+    cell: ({ row }) => {
+      if (row.original.tipo === 'offline') return '—'
+      if (row.original.tipo === 'temperatura') {
+        return formatarTemperatura(row.original.valor)
+      }
+      return formatarPorcentagem(row.original.valor)
+    },
   },
   {
     id: 'iniciadoEm',
