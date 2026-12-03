@@ -1,0 +1,74 @@
+package agente
+
+import (
+	"context"
+	"errors"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/jackc/pgx/v5"
+
+	"argos/src/coleta"
+	"argos/src/db"
+)
+
+type enviarMetricasInput struct {
+	Authorization string `header:"Authorization" required:"true" doc:"Bearer <token do agente>"`
+	Body          coleta.Amostra
+}
+
+func enviarMetricas(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID:   "enviar-metricas",
+		Method:        http.MethodPost,
+		Path:          "/agente/metricas",
+		Tags:          []string{"agente"},
+		Summary:       "Enviar métricas",
+		Description:   "Recebe a coleta do agente (a cada 30s)",
+		DefaultStatus: http.StatusNoContent,
+	}, func(ctx context.Context, input *enviarMetricasInput) (*struct{}, error) {
+		tokenHash, err := hashDoCabecalho(input.Authorization)
+		if err != nil {
+			return nil, err
+		}
+
+		amostra := input.Body
+		sistema := amostra.Sistema
+
+		id, err := db.Q.AtualizarDispositivo(ctx, db.AtualizarDispositivoParams{
+			TokenHash:     tokenHash,
+			Hostname:      sistema.Hostname,
+			Ip:            sistema.IP,
+			Sistema:       sistema.Sistema,
+			Plataforma:    sistema.Plataforma,
+			VersaoSistema: sistema.VersaoSistema,
+			Kernel:        sistema.Kernel,
+			Arquitetura:   sistema.Arquitetura,
+			VersaoAgente:  sistema.VersaoAgente,
+			CpuUso:        amostra.CpuUso,
+			MemoriaUsada:  amostra.MemoriaUsada,
+			MemoriaTotal:  amostra.MemoriaTotal,
+			Uptime:        amostra.Uptime,
+			Discos:        amostra.Discos,
+		})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, huma.Error401Unauthorized("Token do agente inválido.")
+		}
+		if err != nil {
+			return nil, err
+		}
+
+		err = db.Q.InserirMetrica(ctx, db.InserirMetricaParams{
+			DispositivoId:    id,
+			CpuUso:           amostra.CpuUso,
+			Load1:            amostra.Load1,
+			MemoriaUsada:     amostra.MemoriaUsada,
+			MemoriaTotal:     amostra.MemoriaTotal,
+			SwapUsada:        amostra.SwapUsada,
+			SwapTotal:        amostra.SwapTotal,
+			RedeRecebidosBps: amostra.RedeRecebidosBps,
+			RedeEnviadosBps:  amostra.RedeEnviadosBps,
+		})
+		return nil, err
+	})
+}

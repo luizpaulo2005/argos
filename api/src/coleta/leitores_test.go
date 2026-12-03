@@ -1,0 +1,190 @@
+package coleta
+
+import (
+	"reflect"
+	"testing"
+)
+
+const gb = int64(1 << 30)
+
+func TestLerDmidecodeMemoria(t *testing.T) {
+	saida := `# dmidecode 3.5
+Handle 0x0040, DMI type 17, 92 bytes
+Memory Device
+	Size: 16 GB
+	Locator: DIMM A1
+	Type: DDR4
+	Speed: 3200 MT/s
+	Manufacturer: Kingston
+	Serial Number: 1A2B3C4D
+	Part Number: KF432C16BB/16
+	Configured Memory Speed: 2666 MT/s
+
+Handle 0x0041, DMI type 17, 92 bytes
+Memory Device
+	Size: No Module Installed
+	Locator: DIMM A2
+	Type: Unknown
+
+Handle 0x0042, DMI type 17, 40 bytes
+Memory Device
+	Size: 8192 MB
+	Locator: DIMM B1
+	Type: DDR4
+	Speed: 2400 MHz
+	Manufacturer: Not Specified
+	Serial Number: Not Specified
+	Configured Memory Speed: Unknown
+`
+	esperado := []ModuloMemoria{
+		{Slot: "DIMM A1", Tamanho: 16 * gb, Tipo: "DDR4", VelocidadeMts: 2666, Fabricante: "Kingston", Modelo: "KF432C16BB/16", NumeroSerie: "1A2B3C4D"},
+		{Slot: "DIMM B1", Tamanho: 8 * gb, Tipo: "DDR4", VelocidadeMts: 2400},
+	}
+
+	if obtido := lerDmidecodeMemoria(saida); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("obteve %+v\nesperado %+v", obtido, esperado)
+	}
+}
+
+func TestLerLspciGpus(t *testing.T) {
+	saida := `00:00.0 Host bridge: Intel Corporation Device 4617
+00:02.0 VGA compatible controller: Intel Corporation Alder Lake-N [UHD Graphics]
+01:00.0 3D controller: NVIDIA Corporation GA107M [GeForce RTX 3050 Mobile]`
+
+	esperado := []string{
+		"Intel Corporation Alder Lake-N [UHD Graphics]",
+		"NVIDIA Corporation GA107M [GeForce RTX 3050 Mobile]",
+	}
+	if obtido := lerLspciGpus(saida); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("obteve %v, esperado %v", obtido, esperado)
+	}
+}
+
+func TestLerLsblk(t *testing.T) {
+	// formato novo (números e booleanos) e antigo (tudo texto) misturados
+	saida := []byte(`{"blockdevices": [
+	  {"name": "nvme0n1", "model": "Samsung SSD 980 1TB", "serial": "S64ANS0T", "size": 1000204886016, "rota": false, "tran": "nvme", "type": "disk"},
+	  {"name": "sda", "model": "ST2000DM008-2FR102 ", "serial": "ZFL1ABCD", "size": "2000398934016", "rota": "1", "tran": "sata", "type": "disk"},
+	  {"name": "sdb", "model": "KINGSTON SA400S37", "serial": "50026B77", "size": 240057409536, "rota": false, "tran": "sata", "type": "disk"},
+	  {"name": "zram0", "model": null, "serial": null, "size": 4294967296, "rota": false, "tran": null, "type": "disk"},
+	  {"name": "loop0", "size": 104857600, "rota": false, "type": "loop"}
+	]}`)
+
+	esperado := []DiscoFisico{
+		{Modelo: "Samsung SSD 980 1TB", NumeroSerie: "S64ANS0T", Tamanho: 1000204886016, Tipo: "NVMe", Interface: "NVMe"},
+		{Modelo: "ST2000DM008-2FR102", NumeroSerie: "ZFL1ABCD", Tamanho: 2000398934016, Tipo: "HDD", Interface: "SATA"},
+		{Modelo: "KINGSTON SA400S37", NumeroSerie: "50026B77", Tamanho: 240057409536, Tipo: "SSD", Interface: "SATA"},
+	}
+	if obtido := lerLsblk(saida); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("obteve %+v\nesperado %+v", obtido, esperado)
+	}
+}
+
+// edidTeste monta um EDID com fabricante, resolução 2560x1440, modelo e série
+func edidTeste() []byte {
+	edid := make([]byte, 128)
+	copy(edid, cabecalhoEdid)
+	edid[8], edid[9] = 0x10, 0xac // "DEL"
+
+	resolucao := edid[54:72]
+	resolucao[0], resolucao[1] = 0x56, 0x5e // clock de pixel ≠ 0
+	resolucao[2], resolucao[4] = 0x00, 0xa0 // 0xa00 = 2560
+	resolucao[5], resolucao[7] = 0xa0, 0x50 // 0x5a0 = 1440
+
+	texto := func(inicio int, tipo byte, valor string) {
+		edid[inicio+3] = tipo
+		copy(edid[inicio+5:inicio+18], valor+"\n            ")
+	}
+	texto(72, 0xfc, "DELL P2723DE")
+	texto(90, 0xff, "7XK2Q93")
+	return edid
+}
+
+func TestLerEdid(t *testing.T) {
+	esperado := Monitor{Fabricante: "Dell", Modelo: "DELL P2723DE", NumeroSerie: "7XK2Q93", Resolucao: "2560x1440"}
+
+	obtido, ok := lerEdid(edidTeste())
+	if !ok || obtido != esperado {
+		t.Errorf("obteve %+v (%v), esperado %+v", obtido, ok, esperado)
+	}
+
+	if _, ok := lerEdid([]byte{1, 2, 3}); ok {
+		t.Error("EDID inválido deveria ser recusado")
+	}
+}
+
+func TestLerSystemProfiler(t *testing.T) {
+	// Apple Silicon: memória integrada sem _items, SSD NVMe, tela + monitor externo
+	appleSilicon := []byte(`{
+	  "SPDisplaysDataType": [{"sppci_model": "Apple M5", "spdisplays_ndrvs": [
+	    {"_name": "Color LCD", "_spdisplays_display-serial-number": "fd626d62", "_spdisplays_pixels": "2940 x 1912", "_spdisplays_display-vendor-id": "610"},
+	    {"_name": "LG FHD", "_spdisplays_display-serial-number": "63650", "_spdisplays_pixels": "1920 x 1080", "_spdisplays_display-vendor-id": "1e6d"},
+	    {"_name": "spdisplays_display", "_spdisplays_display-serial-number": "401", "_spdisplays_pixels": "1920 x 1080", "_spdisplays_display-vendor-id": "48f4", "_spdisplays_display-product-id": "5211"}
+	  ]}],
+	  "SPHardwareDataType": [{"machine_name": "MacBook Air", "machine_model": "Mac17,3", "serial_number": "ABC123", "boot_rom_version": "20457.41.3"}],
+	  "SPMemoryDataType": [{"dimm_manufacturer": "Samsung", "dimm_type": "LPDDR5", "SPMemoryDataType": "24 GB"}],
+	  "SPNVMeDataType": [{"_items": [{"device_model": "APPLE SSD AP1024Z", "device_serial": "0763f0a4", "size_in_bytes": 1000555581440}]}],
+	  "SPSerialATADataType": []
+	}`)
+	obtido := lerSystemProfiler(appleSilicon)
+	esperado := Inventario{
+		Fabricante:  "Apple",
+		Modelo:      "MacBook Air (Mac17,3)",
+		NumeroSerie: "ABC123",
+		Bios:        "20457.41.3",
+		Memorias:    []ModuloMemoria{{Slot: "Integrada", Tamanho: 24 * gb, Tipo: "LPDDR5", Fabricante: "Samsung"}},
+		Gpus:        []string{"Apple M5"},
+		Monitores: []Monitor{
+			{Fabricante: "Apple", Modelo: "Color LCD", NumeroSerie: "fd626d62", Resolucao: "2940x1912"},
+			{Fabricante: "LG", Modelo: "LG FHD", NumeroSerie: "63650", Resolucao: "1920x1080"},
+			{Fabricante: "RGT", Modelo: "5211", NumeroSerie: "401", Resolucao: "1920x1080"},
+		},
+		DiscosFisicos: []DiscoFisico{{Modelo: "APPLE SSD AP1024Z", NumeroSerie: "0763f0a4", Tamanho: 1000555581440, Tipo: "NVMe", Interface: "NVMe"}},
+	}
+	if !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("apple silicon: obteve %+v\nesperado %+v", obtido, esperado)
+	}
+
+	// Mac Intel / Hackintosh: um item por slot (vazio = "empty") e SSD SATA
+	intel := lerSystemProfiler([]byte(`{
+	  "SPMemoryDataType": [{"_items": [
+	    {"_name": "BANK 0/ChannelA-DIMM0", "dimm_size": "8 GB", "dimm_speed": "2667 MHz", "dimm_type": "DDR4", "dimm_manufacturer": "Micron", "dimm_part_number": "8ATF1G64HZ-2G6", "dimm_serial_number": "1234ABCD"},
+	    {"_name": "BANK 1/ChannelB-DIMM0", "dimm_size": "empty", "dimm_speed": "empty", "dimm_type": "empty"}
+	  ]}],
+	  "SPSerialATADataType": [{"_items": [{"device_model": "Samsung SSD 860 EVO 500GB", "device_serial": "S3Z1NB0K", "size_in_bytes": 500107862016, "spsata_medium_type": "Solid State"}]}]
+	}`))
+	memorias := []ModuloMemoria{{Slot: "BANK 0/ChannelA-DIMM0", Tamanho: 8 * gb, Tipo: "DDR4", VelocidadeMts: 2667, Fabricante: "Micron", Modelo: "8ATF1G64HZ-2G6", NumeroSerie: "1234ABCD"}}
+	discos := []DiscoFisico{{Modelo: "Samsung SSD 860 EVO 500GB", NumeroSerie: "S3Z1NB0K", Tamanho: 500107862016, Tipo: "SSD", Interface: "SATA"}}
+	if !reflect.DeepEqual(intel.Memorias, memorias) || !reflect.DeepEqual(intel.DiscosFisicos, discos) {
+		t.Errorf("intel: obteve %+v / %+v", intel.Memorias, intel.DiscosFisicos)
+	}
+}
+
+func TestLerWmi(t *testing.T) {
+	saida := []byte(`{"sistema":{"Manufacturer":"Dell Inc.","Model":"OptiPlex 7090"},` +
+		`"bios":{"Manufacturer":"Dell Inc.","SMBIOSBIOSVersion":"1.22.0","SerialNumber":"5XYZ123"},` +
+		`"placa":{"Manufacturer":"Dell Inc.","Product":"0K0D22"},` +
+		`"memorias":[{"DeviceLocator":"DIMM1","Capacity":17179869184,"SMBIOSMemoryType":26,"ConfiguredClockSpeed":3200,"Speed":3200,"Manufacturer":"Hynix  ","PartNumber":"HMA82GU6DJR8N-XN  ","SerialNumber":"21C3D4E5"}],` +
+		`"gpus":[{"Name":"Intel(R) UHD Graphics 750"}],` +
+		`"discos":[{"FriendlyName":"PC SN740 NVMe WD 512GB","SerialNumber":"E823_8FA6_BF53_0001.","Size":512110190592,"MediaType":4,"BusType":17},` +
+		`{"FriendlyName":"ST1000DM010-2EP102","SerialNumber":"   Z9AB12CD","Size":1000204886016,"MediaType":3,"BusType":11}],` +
+		`"monitores":[{"Fabricante":"DEL","Modelo":"DELL P2422H","NumeroSerie":"CN0ABC12"}]}`)
+
+	esperado := Inventario{
+		Fabricante:  "Dell Inc.",
+		Modelo:      "OptiPlex 7090",
+		NumeroSerie: "5XYZ123",
+		PlacaMae:    "Dell Inc. 0K0D22",
+		Bios:        "Dell Inc. 1.22.0",
+		Memorias:    []ModuloMemoria{{Slot: "DIMM1", Tamanho: 16 * gb, Tipo: "DDR4", VelocidadeMts: 3200, Fabricante: "Hynix", Modelo: "HMA82GU6DJR8N-XN", NumeroSerie: "21C3D4E5"}},
+		Gpus:        []string{"Intel(R) UHD Graphics 750"},
+		DiscosFisicos: []DiscoFisico{
+			{Modelo: "PC SN740 NVMe WD 512GB", NumeroSerie: "E823_8FA6_BF53_0001.", Tamanho: 512110190592, Tipo: "NVMe", Interface: "NVMe"},
+			{Modelo: "ST1000DM010-2EP102", NumeroSerie: "Z9AB12CD", Tamanho: 1000204886016, Tipo: "HDD", Interface: "SATA"},
+		},
+		Monitores: []Monitor{{Fabricante: "Dell", Modelo: "DELL P2422H", NumeroSerie: "CN0ABC12"}},
+	}
+	if obtido := lerWmi(saida); !reflect.DeepEqual(obtido, esperado) {
+		t.Errorf("obteve %+v\nesperado %+v", obtido, esperado)
+	}
+}

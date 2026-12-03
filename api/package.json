@@ -1,0 +1,27 @@
+{
+  "name": "@argos/api",
+  "version": "0.1.0",
+  "private": true,
+  "author": "luizpaulo2005 <luizpaulorodrigues2005@gmail.com>",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./types": {
+      "types": "./src/types/index.ts",
+      "default": "./src/types/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "go run ./cmd/server",
+    "build": "go build -o dist/argos-server ./cmd/server",
+    "build:agente": "GOOS=linux GOARCH=amd64 go build -o dist/argos-agente-linux-amd64 ./cmd/agente && GOOS=linux GOARCH=arm64 go build -o dist/argos-agente-linux-arm64 ./cmd/agente && GOOS=windows GOARCH=amd64 go build -o dist/argos-agente-windows-amd64.exe ./cmd/agente && GOOS=darwin GOARCH=arm64 go build -o dist/argos-agente-darwin-arm64 ./cmd/agente",
+    "start": "./dist/argos-server",
+    "test": "go test ./...",
+    "types": "go run ./cmd/server openapi > openapi.json && openapi-typescript openapi.json -o src/types/index.ts",
+    "db:generate": "go tool sqlc generate",
+    "db:migrate": "go run ./cmd/server migrar"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  }
+}
