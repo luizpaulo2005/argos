@@ -1,0 +1,13 @@
+{
+  "name": "argos",
+  "private": true,
+  "author": "luizpaulo2005 <luizpaulorodrigues2005@gmail.com>",
+  "license": "MIT",
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "devDependencies": {
+    "@changesets/cli": "2.31.0"
+  }
+}
