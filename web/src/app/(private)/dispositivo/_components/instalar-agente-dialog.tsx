@@ -62,9 +62,9 @@ const InstalarAgenteDialog = ({
         <DialogHeader>
           <DialogTitle>Adicionar dispositivo</DialogTitle>
           <DialogDescription>
-            Copie o binário do agente para o dispositivo, na mesma pasta onde
-            vai rodar o comando, e execute como administrador. Ele se cadastra
-            sozinho e aparece na lista em até 30 segundos.
+            Execute o comando no dispositivo como administrador. Ele baixa o
+            agente da api, se cadastra sozinho e aparece na lista em até 30
+            segundos. Depois disso, o agente se atualiza sozinho.
           </DialogDescription>
         </DialogHeader>
 

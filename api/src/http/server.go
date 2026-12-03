@@ -31,6 +31,7 @@ func novaApi(mux *http.ServeMux) huma.API {
 	api := humago.New(mux, config)
 
 	agente.Rotas(api)
+	mux.HandleFunc("GET /agente/download/{arquivo}", agente.BaixarAgente)
 	alerta.Rotas(api)
 	dispositivo.Rotas(api)
 

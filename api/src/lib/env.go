@@ -18,6 +18,7 @@ type Ambiente struct {
 	ApiPublicURL     string
 	TelegramBotToken string
 	TelegramChatID   string
+	AgentDistDir     string
 }
 
 // Env equivale ao `env` de src/lib/env.ts: preenchido uma vez na inicialização
@@ -38,6 +39,8 @@ func CarregarEnv() {
 		// sem as duas, os alertas aparecem só no painel
 		TelegramBotToken: os.Getenv("TELEGRAM_BOT_TOKEN"),
 		TelegramChatID:   os.Getenv("TELEGRAM_CHAT_ID"),
+		// pasta com os binários do build:agente (instalação e atualização automática)
+		AgentDistDir: opcional("AGENT_DIST_DIR", "dist"),
 	}
 
 	if len(Env.AgentEnrollToken) < 32 {

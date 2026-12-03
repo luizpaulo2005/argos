@@ -28,11 +28,24 @@ func obterComandoInstalacao(api huma.API) {
 		Description: "Comando para instalar o agente como serviço em um novo dispositivo",
 		Middlewares: huma.Middlewares{middlewares.Auth(api)},
 	}, func(ctx context.Context, _ *struct{}) (*obterComandoInstalacaoOutput, error) {
-		argumentos := fmt.Sprintf("instalar --servidor %s --token-cadastro %s", lib.Env.ApiPublicURL, lib.Env.AgentEnrollToken)
+		url := lib.Env.ApiPublicURL
+		argumentos := fmt.Sprintf("instalar --servidor %s --token-cadastro %s", url, lib.Env.AgentEnrollToken)
 
 		resposta := &obterComandoInstalacaoOutput{}
-		resposta.Body.Linux = "sudo install argos-agente /usr/local/bin/ && sudo /usr/local/bin/argos-agente " + argumentos
-		resposta.Body.Windows = `.\argos-agente.exe ` + argumentos
+		// baixa o binário certo para o sistema/arquitetura (uname) direto da api
+		resposta.Body.Linux = fmt.Sprintf(
+			`S=$(uname -s | tr A-Z a-z); A=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/'); `+
+				`sudo mkdir -p /usr/local/bin && sudo curl -fsSL -o /usr/local/bin/argos-agente %s/agente/download/argos-agente-$S-$A && `+
+				`sudo chmod +x /usr/local/bin/argos-agente && sudo /usr/local/bin/argos-agente %s`,
+			url, argumentos,
+		)
+		// ProgressPreference: a barra de progresso deixa o download do PowerShell 5 muito lento
+		resposta.Body.Windows = fmt.Sprintf(
+			`$ProgressPreference='SilentlyContinue'; $d="$env:ProgramFiles\Argos"; New-Item -ItemType Directory -Force $d | Out-Null; `+
+				`Invoke-WebRequest %s/agente/download/argos-agente-windows-amd64.exe -OutFile "$d\argos-agente.exe"; `+
+				`& "$d\argos-agente.exe" %s`,
+			url, argumentos,
+		)
 		return resposta, nil
 	})
 }

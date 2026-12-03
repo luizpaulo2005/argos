@@ -19,10 +19,12 @@ import (
 )
 
 const (
-	versao    = "0.3.0"
+	versao    = "0.4.0"
 	intervalo = 30 * time.Second
 	// hardware muda pouco: inventário ao iniciar e depois a cada 6h
 	intervaloInventario = 6 * time.Hour
+	// confere se a api tem um binário novo do agente
+	intervaloAtualizacao = time.Hour
 )
 
 type configuracao struct {
@@ -43,6 +45,8 @@ func main() {
 		Name:        "argos-agente",
 		DisplayName: "Argos Agente",
 		Description: "Envia saúde e uso de recursos deste dispositivo para o Argos",
+		// Windows: processo encerrado (ex: atualização) volta sozinho em 5s
+		Option: service.KeyValue{"OnFailure": "restart", "OnFailureDelayDuration": "5s"},
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -57,6 +61,9 @@ func main() {
 	}
 
 	switch os.Args[1] {
+	// usado pela atualização para conferir se o binário baixado executa
+	case "versao":
+		fmt.Println(versao)
 	case "instalar":
 		instalar(servico, os.Args[2:])
 	case "desinstalar":
@@ -69,6 +76,7 @@ func main() {
 	default:
 		fmt.Println("uso: argos-agente instalar --servidor <url> --token-cadastro <token>")
 		fmt.Println("     argos-agente desinstalar")
+		fmt.Println("     argos-agente versao")
 		os.Exit(1)
 	}
 }
@@ -127,6 +135,8 @@ func (p *programa) Start(_ service.Service) error {
 		return err
 	}
 
+	limparAntigo()
+
 	p.parar = make(chan struct{})
 	go p.executar()
 	return nil
@@ -142,7 +152,7 @@ func (p *programa) executar() {
 	relogio := time.NewTicker(intervalo)
 	defer relogio.Stop()
 
-	var ultimoInventario time.Time
+	var ultimoInventario, ultimaAtualizacao time.Time
 
 	for {
 		// falha (api fora, rede caiu) só é registrada; a próxima coleta tenta de novo
@@ -155,6 +165,14 @@ func (p *programa) executar() {
 				log.Printf("falha ao enviar inventário: %v", err)
 			} else {
 				ultimoInventario = time.Now()
+			}
+		}
+
+		if time.Since(ultimaAtualizacao) >= intervaloAtualizacao {
+			// marca antes: falha espera a próxima hora em vez de repetir a cada 30s
+			ultimaAtualizacao = time.Now()
+			if err := atualizar(p.config.Servidor); err != nil {
+				log.Printf("falha ao atualizar o agente: %v", err)
 			}
 		}
 
