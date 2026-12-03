@@ -17,7 +17,26 @@ import { Button } from '@/components/ui/button'
 import { type TipoComando, useDispositivos } from '@/hooks/use-dispositivos'
 
 type ComandosProps = {
-  dispositivo: { id: string; nome: string; online: boolean }
+  dispositivo: {
+    id: string
+    nome: string
+    online: boolean
+    versaoAgente: string
+  }
+}
+
+// mesma versão mínima da api (versaoComandos em enviar-comando.go)
+const VERSAO_COMANDOS = '0.5.0'
+
+// compara "x.y.z" número a número ("0.10.0" >= "0.5.0")
+const versaoAtende = (versao: string, minima: string) => {
+  const partes = versao.split('.').map(Number)
+  const partesMinima = minima.split('.').map(Number)
+  for (const [indice, minimo] of partesMinima.entries()) {
+    const atual = partes[indice] || 0
+    if (atual !== minimo) return atual > minimo
+  }
+  return true
 }
 
 const confirmacoes: Record<
@@ -41,6 +60,16 @@ const Comandos = ({ dispositivo }: ComandosProps) => {
       // o erro já vira toast no hook
     }
     setConfirmar(null)
+  }
+
+  // agente antigo ignora comandos; chega à versão nova sozinho em até 1h
+  if (!versaoAtende(dispositivo.versaoAgente, VERSAO_COMANDOS)) {
+    return (
+      <p className="text-muted-foreground text-xs">
+        Agente {dispositivo.versaoAgente} não recebe comandos; atualiza sozinho
+        em até 1h.
+      </p>
+    )
   }
 
   // offline: o agente não buscaria o comando (expira em 5 min)
