@@ -40,16 +40,19 @@ func garantirInicioBandeja() {
 </plist>
 `, executavel)
 
-	// já registrada: nada a fazer (o serviço chama isto a cada início)
-	if atual, err := os.ReadFile(plistBandeja); err == nil && string(atual) == conteudo {
-		return
+	// já registrada: só regrava se mudou (o serviço chama isto a cada início)
+	if atual, err := os.ReadFile(plistBandeja); err != nil || string(atual) != conteudo {
+		if err := os.WriteFile(plistBandeja, []byte(conteudo), 0o644); err != nil {
+			log.Printf("falha ao registrar a bandeja no login: %v", err)
+			return
+		}
 	}
-	if err := os.WriteFile(plistBandeja, []byte(conteudo), 0o644); err != nil {
-		log.Printf("falha ao registrar a bandeja no login: %v", err)
-		return
-	}
+
+	// abre para quem está logado: bootstrap falha se já carregada (tudo bem) e o
+	// kickstart sem -k só abre se o ícone tiver sido fechado
 	if uid, _, ok := usuarioConsole(); ok {
 		_ = exec.Command("launchctl", "bootstrap", "gui/"+uid, plistBandeja).Run()
+		_ = exec.Command("launchctl", "kickstart", "gui/"+uid+"/com.argos.bandeja").Run()
 	}
 }
 
