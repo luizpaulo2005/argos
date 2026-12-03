@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	versao    = "0.5.0"
+	versao    = "0.5.1"
 	intervalo = 30 * time.Second
 	// hardware muda pouco: inventário ao iniciar e depois a cada 6h
 	intervaloInventario = 6 * time.Hour
