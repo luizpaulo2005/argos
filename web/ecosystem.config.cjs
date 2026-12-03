@@ -9,7 +9,7 @@ module.exports = {
       // já foram fixadas no build
       node_args: `--env-file=${__dirname}/.env.production`,
       env: {
-        PORT: process.env.PORT || 4700,
+        PORT: process.env.PORT || 4800,
         NODE_ENV: 'production',
         // só o Caddy (HTTPS) acessa pela rede; fixo porque o shell já define HOSTNAME
         HOSTNAME: '127.0.0.1',
