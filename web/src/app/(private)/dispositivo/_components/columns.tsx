@@ -1,0 +1,111 @@
+'use client'
+
+import type { ColumnDef } from '@tanstack/react-table'
+import { ArrowUpDown } from 'lucide-react'
+import Link from 'next/link'
+
+import type { DataTableFeatures } from '@/components/data-table'
+import { Button } from '@/components/ui/button'
+import type { Dispositivo } from '@/hooks/use-dispositivos'
+import {
+  formatarBytes,
+  formatarPorcentagem,
+  formatarTempoRelativo,
+} from '@/lib/formatar'
+
+import { DispositivoActions } from './dispositivo-actions'
+import { DispositivoStatusBadge } from './dispositivo-badges'
+
+type ColumnsProps = {
+  onDelete: (dispositivoId: string) => void
+}
+
+const createColumns = ({
+  onDelete,
+}: ColumnsProps): ColumnDef<DataTableFeatures, Dispositivo>[] => [
+  {
+    id: 'nome',
+    accessorKey: 'nome',
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        className="pl-0!"
+      >
+        Dispositivo
+        <ArrowUpDown className="ml-2 size-4" />
+      </Button>
+    ),
+    cell: ({ row }) => (
+      <Link
+        href={`/dispositivo/${row.original.id}`}
+        className="font-medium hover:underline"
+      >
+        {row.original.nome}
+      </Link>
+    ),
+  },
+  {
+    id: 'plataforma',
+    accessorKey: 'plataforma',
+    header: 'Sistema',
+    cell: ({ row }) => row.original.plataforma || row.original.sistema,
+  },
+  {
+    id: 'ip',
+    accessorKey: 'ip',
+    header: 'IP',
+    cell: ({ row }) => (
+      <span className="font-mono text-sm">{row.original.ip || '—'}</span>
+    ),
+  },
+  {
+    id: 'cpuUso',
+    accessorKey: 'cpuUso',
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        className="pl-0!"
+      >
+        CPU
+        <ArrowUpDown className="ml-2 size-4" />
+      </Button>
+    ),
+    // offline: o último valor está velho, melhor não exibir
+    cell: ({ row }) =>
+      row.original.online ? formatarPorcentagem(row.original.cpuUso) : '—',
+  },
+  {
+    id: 'memoria',
+    accessorKey: 'memoriaUsada',
+    header: 'Memória',
+    cell: ({ row }) =>
+      row.original.online
+        ? `${formatarBytes(row.original.memoriaUsada)} / ${formatarBytes(row.original.memoriaTotal)}`
+        : '—',
+  },
+  {
+    id: 'ultimoContato',
+    accessorKey: 'ultimoContato',
+    header: 'Último contato',
+    cell: ({ row }) => formatarTempoRelativo(row.original.ultimoContato),
+  },
+  {
+    id: 'status',
+    accessorKey: 'online',
+    header: 'Status',
+    cell: ({ row }) => <DispositivoStatusBadge online={row.original.online} />,
+  },
+  {
+    id: 'actions',
+    header: () => <div className="text-right">Ações</div>,
+    cell: ({ row }) => (
+      <div className="flex justify-end">
+        <DispositivoActions dispositivo={row.original} onDelete={onDelete} />
+      </div>
+    ),
+  },
+]
+
+export { createColumns }

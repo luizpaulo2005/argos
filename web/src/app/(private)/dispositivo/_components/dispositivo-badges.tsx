@@ -1,0 +1,11 @@
+import { Badge } from '@/components/ui/badge'
+
+const DispositivoStatusBadge = ({ online }: { online: boolean }) => {
+  return online ? (
+    <Badge className="bg-emerald-600 text-white">Online</Badge>
+  ) : (
+    <Badge variant="destructive">Offline</Badge>
+  )
+}
+
+export { DispositivoStatusBadge }
