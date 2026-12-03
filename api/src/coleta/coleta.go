@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/shirou/gopsutil/v4/cpu"
@@ -28,6 +29,22 @@ var sistemasIgnorados = map[string]bool{
 	"tmpfs":    true,
 	"devtmpfs": true,
 	"overlay":  true,
+	// macOS: /dev e montagens automáticas
+	"devfs":  true,
+	"autofs": true,
+	"nullfs": true,
+}
+
+// pontoIgnorado descarta os volumes internos do macOS (sistema, VM, Preboot,
+// atualizações, assets do sistema). /System/Volumes/Data é onde ficam os
+// arquivos do usuário e continua na lista
+func pontoIgnorado(ponto string) bool {
+	if ponto == "/System/Volumes/Data" {
+		return false
+	}
+	return strings.HasPrefix(ponto, "/System/") ||
+		strings.HasPrefix(ponto, "/private/var/") ||
+		strings.HasPrefix(ponto, "/Library/Developer/CoreSimulator/")
 }
 
 func (c *Coletor) Coletar(servidor string) (Amostra, error) {
@@ -104,7 +121,7 @@ func discos() []Disco {
 
 	vistos := map[string]bool{}
 	for _, particao := range particoes {
-		if vistos[particao.Device] || sistemasIgnorados[particao.Fstype] {
+		if vistos[particao.Device] || sistemasIgnorados[particao.Fstype] || pontoIgnorado(particao.Mountpoint) {
 			continue
 		}
 		vistos[particao.Device] = true

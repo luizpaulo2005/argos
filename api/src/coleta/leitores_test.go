@@ -220,3 +220,24 @@ func TestMaiorTemperaturaCpu(t *testing.T) {
 		}
 	}
 }
+
+func TestPontoIgnorado(t *testing.T) {
+	casos := []struct {
+		ponto    string
+		ignorado bool
+	}{
+		{"/", false},
+		{"/System/Volumes/Data", false},
+		{"/Volumes/MacintoshHD", false},
+		{"/home", false},
+		{"C:", false},
+		{"/System/Volumes/Preboot", true},
+		{"/System/Volumes/Update/mnt1", true},
+		{"/System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/x.asset/.AssetData", true},
+	}
+	for _, caso := range casos {
+		if obtido := pontoIgnorado(caso.ponto); obtido != caso.ignorado {
+			t.Errorf("pontoIgnorado(%q) = %v", caso.ponto, obtido)
+		}
+	}
+}

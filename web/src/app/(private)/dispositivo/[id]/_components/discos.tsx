@@ -34,8 +34,14 @@ const Discos = ({ discos }: DiscosProps) => {
           return (
             <div key={disco.ponto} className="space-y-1">
               <div className="flex justify-between gap-2 text-sm">
-                <span className="font-mono">{disco.ponto}</span>
-                <span className="text-muted-foreground">
+                {/* ponto de montagem longo corta com reticências; o title mostra inteiro */}
+                <span
+                  className="min-w-0 truncate font-mono"
+                  title={disco.ponto}
+                >
+                  {disco.ponto}
+                </span>
+                <span className="text-muted-foreground shrink-0">
                   {formatarBytes(disco.usado)} de {formatarBytes(disco.total)} (
                   {formatarPorcentagem(uso)})
                 </span>
