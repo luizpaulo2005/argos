@@ -9,6 +9,9 @@ dist
 # Gerado por `pnpm --filter @argos/api types`
 api/openapi.json
 
+# Relatório de auditoria: descreve as fraquezas do que está em produção
+docs/auditoria-seguranca.md
+
 # Config do agente (contém o token do dispositivo)
 argos-agente.json
 
