@@ -23,6 +23,8 @@ var clienteDownload = &http.Client{Timeout: 5 * time.Minute}
 // atualizar baixa o binário da api quando ele é diferente do que está rodando e
 // troca o executável. Se houver versão nova, o processo reinicia e não retorna.
 // ponytail: confia no HTTPS da api; assinar os binários (ed25519) se a api puder ser comprometida
+// Só aceita binário assinado pela chave do cmd/assinar (assinatura.go): api
+// invadida ou rede interceptada não instalam nada
 func atualizar(servidor string) error {
 	executavel, err := os.Executable()
 	if err != nil {
@@ -61,7 +63,13 @@ func atualizar(servidor string) error {
 
 	// mesma pasta do executável: o rename no fim não cruza disco
 	novo := strings.TrimSuffix(executavel, ".exe") + ".novo" + filepath.Ext(executavel)
-	if err := baixar(resposta, novo); err != nil {
+	hash, err := baixar(resposta, novo)
+	if err != nil {
+		os.Remove(novo)
+		return err
+	}
+	// antes de executar o binário novo (o teste de "versao" logo abaixo)
+	if err := verificarAssinatura(hash, resposta.Header.Get("X-Assinatura")); err != nil {
 		os.Remove(novo)
 		return err
 	}
@@ -78,11 +86,12 @@ func atualizar(servidor string) error {
 	return trocarExecutavel(executavel, novo)
 }
 
-// baixar grava o corpo da resposta e confere o sha256 com o ETag (download incompleto)
-func baixar(resposta *http.Response, destino string) error {
+// baixar grava o corpo da resposta e confere o sha256 com o ETag (download incompleto).
+// Devolve o sha256, que é o que a assinatura cobre
+func baixar(resposta *http.Response, destino string) ([]byte, error) {
 	arquivo, err := os.OpenFile(destino, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o755)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	hash := sha256.New()
@@ -91,13 +100,14 @@ func baixar(resposta *http.Response, destino string) error {
 		err = erroFechar
 	}
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	if `"`+hex.EncodeToString(hash.Sum(nil))+`"` != resposta.Header.Get("ETag") {
-		return errors.New("download corrompido (sha256 diferente do ETag)")
+	soma := hash.Sum(nil)
+	if `"`+hex.EncodeToString(soma)+`"` != resposta.Header.Get("ETag") {
+		return nil, errors.New("download corrompido (sha256 diferente do ETag)")
 	}
-	return nil
+	return soma, nil
 }
 
 func hashArquivo(caminho string) (string, error) {

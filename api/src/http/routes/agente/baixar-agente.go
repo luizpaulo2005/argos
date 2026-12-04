@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 
 	"argos/src/lib"
 )
@@ -44,6 +45,11 @@ func BaixarAgente(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// assinatura ed25519 do sha256, gerada por cmd/assinar; sem ela o agente
+	// 1.2.0+ recusa a atualização (a instalação por curl não confere)
+	if assinatura, err := os.ReadFile(filepath.Join(lib.Env.AgentDistDir, nome+".sig")); err == nil {
+		w.Header().Set("X-Assinatura", strings.TrimSpace(string(assinatura)))
+	}
 	w.Header().Set("ETag", `"`+hex.EncodeToString(hash.Sum(nil))+`"`)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	// ServeContent responde 304 sozinho quando o If-None-Match bate com o ETag

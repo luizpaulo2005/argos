@@ -12,6 +12,12 @@ api/openapi.json
 # Config do agente (contém o token do dispositivo)
 argos-agente.json
 
+# Chave privada que assina o agente (AGENT_SIGNING_KEY)
+*.key
+# Chave pública do agente: gerada no servidor (pnpm agente:chave) e copiada
+# para quem compila o agente do Mac
+api/cmd/agente/assinatura.pub
+
 # dotenv
 .env
 .env.*

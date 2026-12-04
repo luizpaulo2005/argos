@@ -15,6 +15,7 @@ import (
 func TestBaixarAgente(t *testing.T) {
 	lib.Env.AgentDistDir = t.TempDir()
 	os.WriteFile(filepath.Join(lib.Env.AgentDistDir, "argos-agente-linux-amd64"), []byte("binario"), 0o644)
+	os.WriteFile(filepath.Join(lib.Env.AgentDistDir, "argos-agente-linux-amd64.sig"), []byte("assinatura\n"), 0o644)
 	os.WriteFile(filepath.Join(lib.Env.AgentDistDir, "segredo.txt"), []byte("nao"), 0o644)
 
 	mux := http.NewServeMux()
@@ -33,6 +34,9 @@ func TestBaixarAgente(t *testing.T) {
 	primeira := pedir("argos-agente-linux-amd64", "")
 	if primeira.Code != http.StatusOK || primeira.Body.String() != "binario" {
 		t.Fatalf("download: %d %q", primeira.Code, primeira.Body.String())
+	}
+	if assinatura := primeira.Header().Get("X-Assinatura"); assinatura != "assinatura" {
+		t.Errorf("X-Assinatura deveria trazer o .sig, obteve %q", assinatura)
 	}
 	etag := primeira.Header().Get("ETag")
 	hash := sha256.Sum256([]byte("binario"))
