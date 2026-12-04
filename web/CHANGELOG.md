@@ -26,7 +26,7 @@
 - 7febaea: Agente 0.7.1 ignora os volumes internos do macOS (/dev, Preboot, VM, Update, assets do sistema); nomes longos de disco cortam com reticências no painel
 - 23e9225: Favicon do Argos (olho com linha de pulso) e o mesmo logo no topo da sidebar
 - 08e93b1: Botões de comando ocultos para agentes anteriores à 0.5.0, com aviso de que atualizam sozinhos
-- 2b2ac78: Pacotes renomeados de @argos para @argos e exemplo de endereço da VPN trocado por um IP genérico
+- 2b2ac78: Pacotes renomeados para @argos e exemplo de endereço da VPN trocado por um IP genérico
 - Updated dependencies [ee6018c]
 - Updated dependencies [7964820]
 - Updated dependencies [ec9bfbc]

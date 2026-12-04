@@ -27,4 +27,4 @@
 - 25525e4: Agente 0.5.1: no macOS, desligar/reiniciar mostra uma janela de aviso para o usuário logado (a mensagem do shutdown só aparecia em terminais)
 - 616e225: Agente 1.1.1: no Mac, o serviço reabre o ícone da bandeja sempre que inicia (antes só abria na primeira vez)
 - 7febaea: Agente 0.7.1 ignora os volumes internos do macOS (/dev, Preboot, VM, Update, assets do sistema); nomes longos de disco cortam com reticências no painel
-- 2b2ac78: Pacotes renomeados de @argos para @argos e exemplo de endereço da VPN trocado por um IP genérico
+- 2b2ac78: Pacotes renomeados para @argos e exemplo de endereço da VPN trocado por um IP genérico
