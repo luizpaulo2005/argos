@@ -26,7 +26,7 @@ type Ambiente struct {
 var Env Ambiente
 
 func CarregarEnv() {
-	carregarArquivo(".env")
+	CarregarArquivo(".env")
 
 	Env = Ambiente{
 		AppEnv:           opcional("APP_ENV", "development"),
@@ -45,14 +45,17 @@ func CarregarEnv() {
 		AgentDistDir: opcional("AGENT_DIST_DIR", "dist"),
 	}
 
+	if len(Env.BetterAuthSecret) < 32 {
+		log.Fatal("BETTER_AUTH_SECRET precisa de pelo menos 32 caracteres (openssl rand -base64 32)")
+	}
 	if len(Env.AgentEnrollToken) < 32 {
 		log.Fatal("AGENT_ENROLL_TOKEN precisa de pelo menos 32 caracteres (openssl rand -hex 32)")
 	}
 }
 
-// carregarArquivo lê o .env (como o --env-file do Node); variável já definida
+// CarregarArquivo lê o .env (como o --env-file do Node); variável já definida
 // no ambiente tem prioridade
-func carregarArquivo(caminho string) {
+func CarregarArquivo(caminho string) {
 	arquivo, err := os.Open(caminho)
 	if err != nil {
 		return

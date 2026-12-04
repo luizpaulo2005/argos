@@ -3,7 +3,7 @@ import { z } from 'zod'
 const envServerSchema = z.object({
   ALLOW_REGISTRATION: z.boolean().default(false),
   BETTER_AUTH_URL: z.url(),
-  BETTER_AUTH_SECRET: z.string().nonempty(),
+  BETTER_AUTH_SECRET: z.string().min(32),
   DATABASE_URL: z.url(),
 })
 
