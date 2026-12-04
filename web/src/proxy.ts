@@ -89,5 +89,6 @@ export const proxy = async (request: NextRequest) => {
 }
 
 export const config: ProxyConfig = {
-  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
+  // svg: o favicon (app/icon.svg) também carrega na tela de login
+  matcher: ['/((?!api|_next/static|_next/image|.*\\.(?:png|svg)$).*)'],
 }
