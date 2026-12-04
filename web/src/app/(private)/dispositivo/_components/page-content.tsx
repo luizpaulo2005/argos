@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { type Dispositivo, useDispositivos } from '@/hooks/use-dispositivos'
+import { usePermissao } from '@/hooks/use-permissao'
 
 import { createColumns } from './columns'
 import { InstalarAgenteDialog } from './instalar-agente-dialog'
@@ -31,6 +32,7 @@ const PageContent = () => {
     string | null
   >(null)
 
+  const { ehAdmin } = usePermissao()
   const {
     list,
     atualizarAgentes,
@@ -86,22 +88,25 @@ const PageContent = () => {
         data={dispositivos}
         searchPlaceholder="Buscar por nome, hostname, IP ou sistema..."
         searchFields={['nome', 'hostname', 'ip', 'plataforma']}
-        onCreateNew={() => setInstalarOpen(true)}
+        // o comando de instalação traz o token de cadastro: só admin
+        onCreateNew={ehAdmin ? () => setInstalarOpen(true) : undefined}
         createLabel="Adicionar dispositivo"
       >
         {/* agentes já atualizados recebem 304 e não baixam nada */}
-        <Button
-          variant="outline"
-          onClick={() => atualizarAgentes.mutate()}
-          disabled={atualizarAgentes.isPending}
-        >
-          {atualizarAgentes.isPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <RefreshCw className="size-4" />
-          )}
-          Atualizar agentes
-        </Button>
+        {ehAdmin && (
+          <Button
+            variant="outline"
+            onClick={() => atualizarAgentes.mutate()}
+            disabled={atualizarAgentes.isPending}
+          >
+            {atualizarAgentes.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <RefreshCw className="size-4" />
+            )}
+            Atualizar agentes
+          </Button>
+        )}
       </DataTable>
 
       <InstalarAgenteDialog open={instalarOpen} onOpenChange={setInstalarOpen} />

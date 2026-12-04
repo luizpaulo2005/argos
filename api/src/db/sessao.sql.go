@@ -10,20 +10,29 @@ import (
 )
 
 const obterSessao = `-- name: ObterSessao :one
-SELECT s."userId", u.name
+SELECT
+  s."userId", u.name, u.role,
+  coalesce(u."twoFactorEnabled", false)::boolean AS "doisFatores"
 FROM session s
 JOIN "user" u ON u.id = s."userId"
 WHERE s.token = $1 AND s."expiresAt" > now()
 `
 
 type ObterSessaoRow struct {
-	UserId string `json:"userId"`
-	Name   string `json:"name"`
+	UserId      string `json:"userId"`
+	Name        string `json:"name"`
+	Role        string `json:"role"`
+	DoisFatores bool   `json:"doisFatores"`
 }
 
 func (q *Queries) ObterSessao(ctx context.Context, token string) (ObterSessaoRow, error) {
 	row := q.db.QueryRow(ctx, obterSessao, token)
 	var i ObterSessaoRow
-	err := row.Scan(&i.UserId, &i.Name)
+	err := row.Scan(
+		&i.UserId,
+		&i.Name,
+		&i.Role,
+		&i.DoisFatores,
+	)
 	return i, err
 }

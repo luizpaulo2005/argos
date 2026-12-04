@@ -1,9 +1,37 @@
 import { betterAuth } from 'better-auth'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { admin, twoFactor } from 'better-auth/plugins'
 import { Pool } from 'pg'
 import { v7 as uuidv7 } from 'uuid'
 
 import { env } from '@/lib/env'
 import { envServer } from '@/lib/env-server'
+
+import { ac, roles } from './permissoes'
+
+const pool = new Pool({ connectionString: envServer.DATABASE_URL })
+
+// sem nenhum admin, ninguém mais consegue administrar o sistema
+const protegerUltimoAdmin = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== '/admin/set-role' && ctx.path !== '/admin/remove-user') {
+    return
+  }
+  const novoPapel = [ctx.body?.role].flat()
+  if (ctx.path === '/admin/set-role' && novoPapel.includes('admin')) {
+    return
+  }
+
+  const { rows } = await pool.query<{ role: string; admins: number }>(
+    `SELECT role, (SELECT count(*) FROM "user" WHERE role = 'admin')::int AS admins
+     FROM "user" WHERE id = $1`,
+    [ctx.body?.userId],
+  )
+  if (rows[0]?.role === 'admin' && rows[0].admins <= 1) {
+    throw new APIError('BAD_REQUEST', {
+      message: 'É preciso manter pelo menos um administrador.',
+    })
+  }
+})
 
 // O web é o servidor de auth; a api em Go só valida o cookie de sessão com o
 // mesmo BETTER_AUTH_SECRET e consulta a tabela session
@@ -20,11 +48,19 @@ const auth = betterAuth({
         fallback: envServer.BETTER_AUTH_URL,
       }
     : envServer.BETTER_AUTH_URL,
-  database: new Pool({ connectionString: envServer.DATABASE_URL }),
+  database: pool,
   emailAndPassword: {
     enabled: true,
     disableSignUp: !envServer.ALLOW_REGISTRATION,
   },
+  plugins: [
+    // verificação em duas etapas (TOTP); as tabelas são criadas pela migration da api
+    twoFactor({ issuer: 'Argos' }),
+    // cargos: admin e leitor (auth/permissoes.ts). O primeiro cadastro vira admin
+    // por um gatilho no banco (migration 00012)
+    admin({ ac, roles, defaultRole: 'leitor', adminRoles: ['admin'] }),
+  ],
+  hooks: { before: protegerUltimoAdmin },
   // 30 dias, renovada a cada dia de uso
   session: {
     expiresIn: 60 * 60 * 24 * 30,

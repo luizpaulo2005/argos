@@ -126,18 +126,29 @@ type Session struct {
 	ImpersonatedBy *string   `json:"impersonatedBy"`
 }
 
+type TwoFactor struct {
+	ID                      string     `json:"id"`
+	Secret                  string     `json:"secret"`
+	BackupCodes             string     `json:"backupCodes"`
+	UserId                  string     `json:"userId"`
+	Verified                *bool      `json:"verified"`
+	FailedVerificationCount *int32     `json:"failedVerificationCount"`
+	LockedUntil             *time.Time `json:"lockedUntil"`
+}
+
 type User struct {
-	ID            string     `json:"id"`
-	Name          string     `json:"name"`
-	Email         string     `json:"email"`
-	EmailVerified bool       `json:"emailVerified"`
-	Image         *string    `json:"image"`
-	CreatedAt     time.Time  `json:"createdAt"`
-	UpdatedAt     time.Time  `json:"updatedAt"`
-	Role          *string    `json:"role"`
-	Banned        *bool      `json:"banned"`
-	BanReason     *string    `json:"banReason"`
-	BanExpires    *time.Time `json:"banExpires"`
+	ID               string     `json:"id"`
+	Name             string     `json:"name"`
+	Email            string     `json:"email"`
+	EmailVerified    bool       `json:"emailVerified"`
+	Image            *string    `json:"image"`
+	CreatedAt        time.Time  `json:"createdAt"`
+	UpdatedAt        time.Time  `json:"updatedAt"`
+	Role             string     `json:"role"`
+	Banned           *bool      `json:"banned"`
+	BanReason        *string    `json:"banReason"`
+	BanExpires       *time.Time `json:"banExpires"`
+	TwoFactorEnabled *bool      `json:"twoFactorEnabled"`
 }
 
 type Verification struct {

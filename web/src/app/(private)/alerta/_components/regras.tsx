@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { type RegraAlerta, type TipoRegra, useAlertas } from '@/hooks/use-alertas'
+import { usePermissao } from '@/hooks/use-permissao'
 
 const regraSchema = z.object({
   limite: z
@@ -79,6 +80,7 @@ const textos: Record<
 
 const RegraForm = ({ regra }: { regra: RegraAlerta }) => {
   const { updateRegra } = useAlertas()
+  const { ehAdmin } = usePermissao()
   const texto = textos[regra.tipo]
   const {
     control,
@@ -175,7 +177,7 @@ const RegraForm = ({ regra }: { regra: RegraAlerta }) => {
       <Button
         type="submit"
         className="md:mt-5"
-        disabled={isSubmitting || !isDirty}
+        disabled={!ehAdmin || isSubmitting || !isDirty}
       >
         {isSubmitting && <Loader2 className="animate-spin" />}
         Salvar

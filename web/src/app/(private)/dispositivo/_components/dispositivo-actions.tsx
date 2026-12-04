@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { type Dispositivo, useDispositivos } from '@/hooks/use-dispositivos'
+import { usePermissao } from '@/hooks/use-permissao'
 
 type DispositivoActionsProps = {
   dispositivo: Dispositivo
@@ -33,6 +34,7 @@ const DispositivoActions = ({
   onDelete,
 }: DispositivoActionsProps) => {
   const { setPessoal } = useDispositivos()
+  const { ehAdmin } = usePermissao()
 
   return (
     <DropdownMenu>
@@ -56,35 +58,40 @@ const DispositivoActions = ({
             Ver detalhes
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onRename(dispositivo)}>
-          <Pencil className="mr-2 size-4" />
-          Renomear
-        </DropdownMenuItem>
-        {/* pessoal: sem desligar/reiniciar pelo painel e sem alerta de offline */}
-        <DropdownMenuItem
-          onClick={() =>
-            setPessoal.mutate({
-              id: dispositivo.id,
-              pessoal: !dispositivo.pessoal,
-            })
-          }
-        >
-          {dispositivo.pessoal ? (
-            <Building2 className="mr-2 size-4" />
-          ) : (
-            <User className="mr-2 size-4" />
-          )}
-          {dispositivo.pessoal
-            ? 'Marcar como da empresa'
-            : 'Marcar como pessoal'}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => onDelete(dispositivo.id)}
-          variant="destructive"
-        >
-          <Trash2 className="mr-2 size-4" />
-          Remover
-        </DropdownMenuItem>
+        {/* alterar o dispositivo: só admin */}
+        {ehAdmin && (
+          <>
+            <DropdownMenuItem onClick={() => onRename(dispositivo)}>
+              <Pencil className="mr-2 size-4" />
+              Renomear
+            </DropdownMenuItem>
+            {/* pessoal: sem desligar/reiniciar pelo painel e sem alerta de offline */}
+            <DropdownMenuItem
+              onClick={() =>
+                setPessoal.mutate({
+                  id: dispositivo.id,
+                  pessoal: !dispositivo.pessoal,
+                })
+              }
+            >
+              {dispositivo.pessoal ? (
+                <Building2 className="mr-2 size-4" />
+              ) : (
+                <User className="mr-2 size-4" />
+              )}
+              {dispositivo.pessoal
+                ? 'Marcar como da empresa'
+                : 'Marcar como pessoal'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(dispositivo.id)}
+              variant="destructive"
+            >
+              <Trash2 className="mr-2 size-4" />
+              Remover
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

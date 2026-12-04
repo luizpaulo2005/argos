@@ -27,7 +27,7 @@ func atualizarAgentes(api huma.API) {
 		Tags:        []string{"dispositivo"},
 		Summary:     "Atualizar agentes",
 		Description: "Manda todos os agentes online conferirem a atualização agora; quem já tem o binário atual não baixa nada",
-		Middlewares: huma.Middlewares{middlewares.Auth(api)},
+		Middlewares: huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, _ *struct{}) (*atualizarAgentesOutput, error) {
 		dispositivos, err := db.Q.ObterDispositivos(ctx)
 		if err != nil {

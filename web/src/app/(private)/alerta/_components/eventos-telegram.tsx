@@ -12,6 +12,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { type TipoEvento, useEventos } from '@/hooks/use-eventos'
+import { usePermissao } from '@/hooks/use-permissao'
 
 const textos: Record<string, { titulo: string; descricao: string }> = {
   'dispositivo-cadastrado': {
@@ -34,6 +35,7 @@ const textos: Record<string, { titulo: string; descricao: string }> = {
 
 const EventosTelegram = () => {
   const { regras, updateRegra } = useEventos()
+  const { ehAdmin } = usePermissao()
   const { data = [], isLoading } = regras()
 
   return (
@@ -55,7 +57,7 @@ const EventosTelegram = () => {
                 id={id}
                 className="mt-0.5"
                 checked={regra.ativo}
-                disabled={updateRegra.isPending}
+                disabled={!ehAdmin || updateRegra.isPending}
                 onCheckedChange={(marcado) =>
                   updateRegra.mutate({
                     tipo: regra.tipo as TipoEvento,

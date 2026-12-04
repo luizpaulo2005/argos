@@ -25,7 +25,7 @@ func marcarDispositivoPessoal(api huma.API) {
 		Tags:          []string{"dispositivo"},
 		Summary:       "Marcar dispositivo como pessoal",
 		DefaultStatus: http.StatusNoContent,
-		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+		Middlewares:   huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, input *marcarDispositivoPessoalInput) (*struct{}, error) {
 		atualizados, err := db.Q.MarcarDispositivoPessoal(ctx, db.MarcarDispositivoPessoalParams{
 			ID:      input.ID,

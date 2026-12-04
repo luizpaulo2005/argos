@@ -27,7 +27,7 @@ func obterComandoInstalacao(api huma.API) {
 		Tags:        []string{"agente"},
 		Summary:     "Obter comando de instalação",
 		Description: "Comando para instalar o agente como serviço em um novo dispositivo",
-		Middlewares: huma.Middlewares{middlewares.Auth(api)},
+		Middlewares: huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, _ *struct{}) (*obterComandoInstalacaoOutput, error) {
 		url := lib.Env.ApiPublicURL
 		argumentos := fmt.Sprintf("instalar --servidor %s --token-cadastro %s", url, lib.Env.AgentEnrollToken)

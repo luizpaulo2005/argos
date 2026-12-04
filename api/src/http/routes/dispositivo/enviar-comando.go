@@ -42,7 +42,7 @@ func enviarComando(api huma.API) {
 		Summary:       "Enviar comando",
 		Description:   "O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora; reiniciar-agente reinicia só o serviço",
 		DefaultStatus: http.StatusNoContent,
-		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+		Middlewares:   huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, input *enviarComandoInput) (*struct{}, error) {
 		dispositivo, err := db.Q.ObterDispositivo(ctx, input.ID)
 		if errors.Is(err, pgx.ErrNoRows) {

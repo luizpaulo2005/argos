@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { type Periodo, useDispositivos } from '@/hooks/use-dispositivos'
+import { usePermissao } from '@/hooks/use-permissao'
 import {
   formatarBytes,
   formatarDuracao,
@@ -70,6 +71,7 @@ const PageContent = () => {
   const { id } = useParams<{ id: string }>()
   const [periodo, setPeriodo] = useState<Periodo>('1h')
   const [renomearOpen, setRenomearOpen] = useState(false)
+  const { ehAdmin } = usePermissao()
 
   const { get, metricas } = useDispositivos()
   const { data: dispositivo, error, isLoading } = get(id)
@@ -125,14 +127,16 @@ const PageContent = () => {
           </Link>
           <h1 className="flex items-center gap-3 text-3xl font-bold">
             {dispositivo.nome}
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setRenomearOpen(true)}
-              aria-label="Renomear dispositivo"
-            >
-              <Pencil className="size-4" />
-            </Button>
+            {ehAdmin && (
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setRenomearOpen(true)}
+                aria-label="Renomear dispositivo"
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
             <DispositivoStatusBadge online={dispositivo.online} />
             {dispositivo.pessoal && <DispositivoPessoalBadge />}
           </h1>
@@ -147,7 +151,7 @@ const PageContent = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Comandos dispositivo={dispositivo} />
+          {ehAdmin && <Comandos dispositivo={dispositivo} />}
           <ToggleGroup
             type="single"
             variant="outline"

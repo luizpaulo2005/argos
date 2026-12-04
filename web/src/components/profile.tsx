@@ -1,6 +1,7 @@
 'use client'
 
-import { LogOut } from 'lucide-react'
+import { LogOut, ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -50,6 +51,12 @@ const Profile = ({ user }: ProfileProps) => {
       <DropdownMenuContent align="end">
         <DropdownMenuItem disabled>{user?.email}</DropdownMenuItem>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/conta">
+            <ShieldCheck className="size-4" />
+            Segurança da conta
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={handleSignOut} disabled={isSigningOut}>
           <LogOut className="size-4" />
           Encerrar sessão

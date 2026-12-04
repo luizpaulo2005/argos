@@ -25,7 +25,7 @@ func atualizarRegraEvento(api huma.API) {
 		Tags:          []string{"evento"},
 		Summary:       "Atualizar regra de evento",
 		DefaultStatus: http.StatusNoContent,
-		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+		Middlewares:   huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, input *atualizarRegraEventoInput) (*struct{}, error) {
 		atualizadas, err := db.Q.AtualizarRegraEvento(ctx, db.AtualizarRegraEventoParams{
 			Tipo:  input.Tipo,

@@ -27,7 +27,7 @@ func renomearDispositivo(api huma.API) {
 		Summary:       "Renomear dispositivo",
 		Description:   "Define um nome amigável; o hostname continua o que o agente informa",
 		DefaultStatus: http.StatusNoContent,
-		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+		Middlewares:   huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, input *renomearDispositivoInput) (*struct{}, error) {
 		nome := strings.TrimSpace(input.Body.Nome)
 		if nome == "" {

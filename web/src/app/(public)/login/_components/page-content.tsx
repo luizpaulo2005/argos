@@ -38,7 +38,7 @@ const PageContent = () => {
 
   const handleLogin = async (data: LoginFormData) => {
     try {
-      const { error } = await authClient.signIn.email({
+      const { data: resultado, error } = await authClient.signIn.email({
         email: data.email,
         password: data.password,
       })
@@ -46,6 +46,15 @@ const PageContent = () => {
       if (error) {
         console.error('Erro ao fazer login:', error)
         toast.error('E-mail ou senha inválidos. Por favor, tente novamente.')
+        return
+      }
+
+      // verificação em duas etapas ligada: o plugin já está levando para /2fa
+      if (
+        resultado &&
+        'twoFactorRedirect' in resultado &&
+        resultado.twoFactorRedirect
+      ) {
         return
       }
 

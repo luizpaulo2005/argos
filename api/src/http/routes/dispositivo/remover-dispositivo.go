@@ -26,7 +26,7 @@ func removerDispositivo(api huma.API) {
 		Summary:       "Remover dispositivo",
 		Description:   "Remove o dispositivo e todas as métricas dele; o agente passa a receber 401",
 		DefaultStatus: http.StatusNoContent,
-		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+		Middlewares:   huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, input *removerDispositivoInput) (*struct{}, error) {
 		nome, err := db.Q.RemoverDispositivo(ctx, input.ID)
 		if errors.Is(err, pgx.ErrNoRows) {

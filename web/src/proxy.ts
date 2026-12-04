@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse, type ProxyConfig } from 'next/server'
 import { auth } from './auth'
 import { envServer } from './lib/env-server'
 
-const publicRoutes = ['/login', '/registrar']
+const publicRoutes = ['/login', '/registrar', '/2fa']
 
 const REDIRECT_WHEN_NOT_AUTHENTICATED = '/login'
 

@@ -27,7 +27,7 @@ func atualizarRegraAlerta(api huma.API) {
 		Tags:          []string{"alerta"},
 		Summary:       "Atualizar regra de alerta",
 		DefaultStatus: http.StatusNoContent,
-		Middlewares:   huma.Middlewares{middlewares.Auth(api)},
+		Middlewares:   huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, input *atualizarRegraAlertaInput) (*struct{}, error) {
 		if input.Tipo != "temperatura" && input.Body.Limite > 100 {
 			return nil, huma.Error400BadRequest("O limite em percentual vai até 100.")

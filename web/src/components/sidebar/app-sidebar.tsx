@@ -1,6 +1,8 @@
 'use client'
 
-import { Bell, History, Home, Monitor } from 'lucide-react'
+import { Bell, History, Home, Monitor, Users } from 'lucide-react'
+
+import { usePermissao } from '@/hooks/use-permissao'
 
 import {
   Sidebar,
@@ -13,6 +15,8 @@ import { AppSidebarHeader } from './sidebar-header'
 import { SidebarMenuItemSimple } from './sidebar-menu-item-simple'
 
 const AppSidebar = () => {
+  const { ehAdmin } = usePermissao()
+
   return (
     <Sidebar variant="sidebar" collapsible="icon">
       <AppSidebarHeader />
@@ -32,6 +36,13 @@ const AppSidebar = () => {
               icon={History}
               label="Eventos"
             />
+            {ehAdmin && (
+              <SidebarMenuItemSimple
+                href="/usuario"
+                icon={Users}
+                label="Usuários"
+              />
+            )}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

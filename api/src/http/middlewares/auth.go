@@ -33,7 +33,12 @@ func Auth(api huma.API) func(huma.Context, func(huma.Context)) {
 			return
 		}
 
-		usuario := UsuarioLogado{ID: sessao.UserId, Nome: sessao.Name}
+		usuario := UsuarioLogado{
+			ID:          sessao.UserId,
+			Nome:        sessao.Name,
+			Papel:       sessao.Role,
+			DoisFatores: sessao.DoisFatores,
+		}
 		proximo(huma.WithValue(ctx, chaveUsuario{}, usuario))
 	}
 }
@@ -41,12 +46,26 @@ func Auth(api huma.API) func(huma.Context, func(huma.Context)) {
 type chaveUsuario struct{}
 
 type UsuarioLogado struct {
-	ID   string
-	Nome string
+	ID          string
+	Nome        string
+	Papel       string // admin ou leitor
+	DoisFatores bool   // verificação em duas etapas ligada
 }
 
 // Usuario devolve o usuário logado (rotas com o middleware Auth)
 func Usuario(ctx context.Context) UsuarioLogado {
 	usuario, _ := ctx.Value(chaveUsuario{}).(UsuarioLogado)
 	return usuario
+}
+
+// Admin vem depois do Auth: leitor só consulta; tudo que altera ou expõe o
+// token de cadastro exige admin
+func Admin(api huma.API) func(huma.Context, func(huma.Context)) {
+	return func(ctx huma.Context, proximo func(huma.Context)) {
+		if Usuario(ctx.Context()).Papel != "admin" {
+			huma.WriteErr(api, ctx, http.StatusForbidden, "Apenas administradores podem fazer isso.")
+			return
+		}
+		proximo(ctx)
+	}
 }
