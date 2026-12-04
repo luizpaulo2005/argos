@@ -49,8 +49,12 @@ func Iniciar() error {
 	servidor := &http.Server{
 		// SERVER_HOST vazio = todas as interfaces; atrás do Caddy, 127.0.0.1
 		Addr:              lib.Env.ServerHost + ":" + lib.Env.ServerPort,
-		Handler:           middlewares.Cors(origens, mux),
+		Handler:           middlewares.Cors(origens, middlewares.Seguranca(origens, mux)),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		// download do binário do agente (~10MB) pela VPN pode demorar
+		WriteTimeout: 5 * time.Minute,
+		IdleTimeout:  2 * time.Minute,
 	}
 
 	log.Printf("api ouvindo em %s", servidor.Addr)

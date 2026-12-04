@@ -2,6 +2,7 @@ import './globals.css'
 
 import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono as JetBrainsMono } from 'next/font/google'
+import { headers } from 'next/headers'
 
 import { Toaster } from '@/components/ui/sonner'
 import { ProgressProvider } from '@/providers/progress'
@@ -21,17 +22,25 @@ const fontMono = JetBrainsMono({
   variable: '--font-mono',
 })
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // gerado no proxy.ts; o script de tema do next-themes precisa dele no CSP
+  const nonce = (await headers()).get('x-nonce') ?? undefined
+
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body
         className={`${fontSans.variable} ${fontMono.variable} bg-muted overflow-x-hidden antialiased`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          nonce={nonce}
+        >
           <ProgressProvider>
             <Toaster richColors />
             {children}
