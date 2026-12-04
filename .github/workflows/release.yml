@@ -1,0 +1,59 @@
+name: Release
+
+# Roda no Gitea e no GitHub; a lógica fica em scripts/release.sh.
+# Commit com changeset na main: quem tem a variável RELEASE_VERSIONAR=true
+# versiona e cria as tags; os dois criam a release das tags que ainda não têm
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "@argos/**"
+    paths:
+      - ".changeset/**"
+  workflow_dispatch:
+
+# no Gitea, contents cobre código e releases
+permissions:
+  contents: write
+
+jobs:
+  gitea:
+    if: github.server_url != 'https://github.com'
+    runs-on: self-hosted
+
+    steps:
+      - name: Release
+        env:
+          TOKEN: ${{ secrets.GITEA_TOKEN }}
+          VERSIONAR: ${{ vars.RELEASE_VERSIONAR }}
+        run: |
+          set -eu
+          # clone próprio numa pasta temporária: nunca mexe em /var/www/argos (produção)
+          pasta=$(mktemp -d)
+          trap 'rm -rf "$pasta"' EXIT
+
+          # token por variável de ambiente: não aparece no ps nem fica no .git/config
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+
+          git clone --quiet "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$pasta"
+          cd "$pasta"
+          bash scripts/release.sh
+
+  github:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Release
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSIONAR: ${{ vars.RELEASE_VERSIONAR }}
+        run: bash scripts/release.sh

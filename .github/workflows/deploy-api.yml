@@ -12,6 +12,8 @@ on:
 
 jobs:
   deploy:
+    # o commit de versão do scripts/release.sh só muda versão e CHANGELOG
+    if: "!startsWith(github.event.head_commit.message, 'chore: version packages')"
     runs-on: self-hosted
 
     env:
