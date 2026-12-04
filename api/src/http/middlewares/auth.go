@@ -62,8 +62,14 @@ func Usuario(ctx context.Context) UsuarioLogado {
 // token de cadastro exige admin
 func Admin(api huma.API) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, proximo func(huma.Context)) {
-		if Usuario(ctx.Context()).Papel != "admin" {
+		usuario := Usuario(ctx.Context())
+		if usuario.Papel != "admin" {
 			huma.WriteErr(api, ctx, http.StatusForbidden, "Apenas administradores podem fazer isso.")
+			return
+		}
+		// admin desliga e atualiza o parque inteiro: só senha não basta
+		if !usuario.DoisFatores {
+			huma.WriteErr(api, ctx, http.StatusForbidden, "Ative a verificação em duas etapas em Segurança da conta para fazer isso.")
 			return
 		}
 		proximo(ctx)

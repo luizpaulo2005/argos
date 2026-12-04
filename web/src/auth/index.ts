@@ -1,5 +1,9 @@
 import { betterAuth } from 'better-auth'
-import { APIError, createAuthMiddleware } from 'better-auth/api'
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from 'better-auth/api'
 import { admin, twoFactor } from 'better-auth/plugins'
 import { Pool } from 'pg'
 import { v7 as uuidv7 } from 'uuid'
@@ -13,6 +17,19 @@ const pool = new Pool({ connectionString: envServer.DATABASE_URL })
 
 // sem nenhum admin, ninguém mais consegue administrar o sistema
 const protegerUltimoAdmin = createAuthMiddleware(async (ctx) => {
+  if (!ctx.path.startsWith('/admin/')) {
+    return
+  }
+
+  // mesma regra do middleware Admin da api: só senha não basta para administrar
+  const sessao = await getSessionFromCtx(ctx)
+  if (sessao && !sessao.user.twoFactorEnabled) {
+    throw new APIError('FORBIDDEN', {
+      message:
+        'Ative a verificação em duas etapas em Segurança da conta para fazer isso.',
+    })
+  }
+
   if (ctx.path !== '/admin/set-role' && ctx.path !== '/admin/remove-user') {
     return
   }
@@ -61,10 +78,11 @@ const auth = betterAuth({
     admin({ ac, roles, defaultRole: 'leitor', adminRoles: ['admin'] }),
   ],
   hooks: { before: protegerUltimoAdmin },
-  // 30 dias, renovada a cada dia de uso
+  // 24h sem uso derruba a sessão (o painel desliga máquinas); renovada a
+  // cada hora de uso
   session: {
-    expiresIn: 60 * 60 * 24 * 30,
-    updateAge: 60 * 60 * 24,
+    expiresIn: 60 * 60 * 24,
+    updateAge: 60 * 60,
   },
   // allowedHosts sem protocolo só confia em https://; origens http (VPN)
   // precisam vir explícitas
