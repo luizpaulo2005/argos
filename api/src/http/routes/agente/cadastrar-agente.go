@@ -3,8 +3,9 @@ package agente
 import (
 	"context"
 	"crypto/rand"
-	"crypto/subtle"
 	"net/http"
+	"sync"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
@@ -14,9 +15,32 @@ import (
 	"argos/src/lib"
 )
 
+// cadastros por minuto, somando todos os pedidos (até os com token errado)
+const cadastrosPorMinuto = 30
+
+// ponytail: limite global, não por IP (atrás do Caddy todo pedido vem de
+// 127.0.0.1); por IP com X-Forwarded-For se instalações em massa esbarrarem
+var limiteCadastro struct {
+	sync.Mutex
+	janela  time.Time
+	pedidos int
+}
+
+func cadastroLiberado(agora time.Time) bool {
+	limiteCadastro.Lock()
+	defer limiteCadastro.Unlock()
+
+	if agora.Sub(limiteCadastro.janela) >= time.Minute {
+		limiteCadastro.janela = agora
+		limiteCadastro.pedidos = 0
+	}
+	limiteCadastro.pedidos++
+	return limiteCadastro.pedidos <= cadastrosPorMinuto
+}
+
 type cadastrarAgenteInput struct {
 	Body struct {
-		TokenCadastro string         `json:"tokenCadastro" doc:"AGENT_ENROLL_TOKEN da api"`
+		TokenCadastro string         `json:"tokenCadastro" maxLength:"128" doc:"Token do comando de instalação (vale 1h)"`
 		Sistema       coleta.Sistema `json:"sistema"`
 	}
 }
@@ -37,9 +61,12 @@ func cadastrarAgente(api huma.API) {
 		Description:   "Troca o token de cadastro por um token exclusivo do dispositivo",
 		DefaultStatus: http.StatusCreated,
 	}, func(ctx context.Context, input *cadastrarAgenteInput) (*cadastrarAgenteOutput, error) {
-		// comparação em tempo constante: não revela quantos caracteres acertou
-		if subtle.ConstantTimeCompare([]byte(input.Body.TokenCadastro), []byte(lib.Env.AgentEnrollToken)) != 1 {
-			return nil, huma.Error401Unauthorized("Token de cadastro inválido.")
+		if !cadastroLiberado(time.Now()) {
+			return nil, huma.Error429TooManyRequests("Muitos cadastros em sequência; tente de novo em 1 minuto.")
+		}
+		// o comando de instalação traz um token que vale 1h, nunca o AGENT_ENROLL_TOKEN
+		if !tokenCadastroValido(input.Body.TokenCadastro, lib.Env.AgentEnrollToken, time.Now()) {
+			return nil, huma.Error401Unauthorized("Token de cadastro inválido ou expirado; copie o comando de novo no painel.")
 		}
 
 		token := rand.Text()

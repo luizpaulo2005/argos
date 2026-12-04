@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 
@@ -26,11 +27,13 @@ func obterComandoInstalacao(api huma.API) {
 		Path:        "/agente/comando-instalacao",
 		Tags:        []string{"agente"},
 		Summary:     "Obter comando de instalação",
-		Description: "Comando para instalar o agente como serviço em um novo dispositivo",
+		Description: "Comando para instalar o agente como serviço em um novo dispositivo; o token de cadastro dele vale 1h",
 		Middlewares: huma.Middlewares{middlewares.Auth(api), middlewares.Admin(api)},
 	}, func(ctx context.Context, _ *struct{}) (*obterComandoInstalacaoOutput, error) {
 		url := lib.Env.ApiPublicURL
-		argumentos := fmt.Sprintf("instalar --servidor %s --token-cadastro %s", url, lib.Env.AgentEnrollToken)
+		// token novo a cada pedido: o comando colado fica no histórico do shell
+		tokenCadastro := gerarTokenCadastro(lib.Env.AgentEnrollToken, time.Now())
+		argumentos := fmt.Sprintf("instalar --servidor %s --token-cadastro %s", url, tokenCadastro)
 
 		resposta := &obterComandoInstalacaoOutput{}
 		resposta.Body.Servidor = url

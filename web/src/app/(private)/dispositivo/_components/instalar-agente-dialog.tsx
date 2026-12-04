@@ -92,7 +92,8 @@ const InstalarAgenteDialog = ({
           <DialogDescription>
             Execute o comando no dispositivo como administrador. Ele baixa o
             agente da api, se cadastra sozinho e aparece na lista em até 30
-            segundos. Depois disso, o agente se atualiza sozinho.
+            segundos. Depois disso, o agente se atualiza sozinho. O comando
+            vale por 1 hora; depois, abra esta janela de novo.
           </DialogDescription>
         </DialogHeader>
 
