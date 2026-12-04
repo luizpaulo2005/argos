@@ -10,8 +10,9 @@ import (
 	"github.com/kardianos/service"
 )
 
-// só protocolo, host e porta: o endereço também vai parar em comando de terminal
-var enderecoServidor = regexp.MustCompile(`^https?://[a-zA-Z0-9.-]+(:[0-9]{1,5})?$`)
+// só protocolo, host e porta: o endereço também vai parar em comando de terminal.
+// http só para a api local (desenvolvimento): pela rede o token iria em texto claro
+var enderecoServidor = regexp.MustCompile(`^(https://[a-zA-Z0-9.-]+|http://(localhost|127\.0\.0\.1))(:[0-9]{1,5})?$`)
 
 // trocarServidor (administrador) testa o novo endereço, grava na configuração
 // e reinicia o serviço. Ex: trocar o IP da rede local pelo IP da VPN

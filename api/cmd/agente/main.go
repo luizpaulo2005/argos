@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	versao    = "1.1.1"
+	versao    = "1.2.0"
 	intervalo = 30 * time.Second
 	// hardware muda pouco: inventário ao iniciar e depois a cada 6h
 	intervaloInventario = 6 * time.Hour
@@ -131,6 +131,9 @@ func instalar(servico service.Service, argumentos []string) {
 		os.Exit(1)
 	}
 	url := strings.TrimRight(*servidor, "/")
+	if !enderecoServidor.MatchString(url) {
+		log.Fatalf("endereço inválido %q: use https://host:porta", *servidor)
+	}
 
 	coletor := &coleta.Coletor{Versao: versao}
 	amostra, err := coletor.Coletar(url)
