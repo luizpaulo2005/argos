@@ -1,5 +1,10 @@
 # @argos/web
 
+## 1.0.1
+### Patch Changes
+
+- ab50955: update theme colors
+
 ## 1.0.0
 ### Major Changes
 
