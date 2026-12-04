@@ -56,6 +56,8 @@ for tag in sys.argv[1:]:
         changelog = open(f"{pacote}/CHANGELOG.md", encoding="utf-8").read()
         secao = re.search(rf"^## {re.escape(versao)}\n(.*?)(?=^## |\Z)", changelog, re.S | re.M)
         corpo = secao.group(1).strip() if secao else ""
+        # @argos/api vira menção à organização "argos" no GitHub; em código não vira
+        corpo = re.sub(r"(?<![\w`])(@[\w-]+(?:/[\w.@-]*[\w])?)", r"`\1`", corpo)
 
     try:
         pedir("POST", os.environ["API_URL"], {"tag_name": tag, "name": tag, "body": corpo})
