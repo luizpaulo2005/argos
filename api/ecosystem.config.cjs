@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'argos-api',
-      // binário Go (pnpm build); a própria api lê o .env da pasta `cwd`
+      // O binário lê o .env da pasta `cwd`.
       script: 'dist/argos-server',
       interpreter: 'none',
       cwd: __dirname,

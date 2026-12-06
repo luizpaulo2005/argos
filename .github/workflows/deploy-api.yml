@@ -27,9 +27,13 @@ jobs:
       - name: Pull latest changes
         run: git pull --ff-only origin main
 
-      # Go instalado em /usr/local/go (fora do PATH do serviço do runner)
-      - name: Add Go to PATH
-        run: echo "/usr/local/go/bin" >> "$GITHUB_PATH"
+      - name: Add Rust to PATH
+        run: echo "${CARGO_HOME:-$HOME/.cargo}/bin" >> "$GITHUB_PATH"
+
+      - name: Check Rust build tools
+        run: |
+          command -v cargo rustup aarch64-linux-gnu-gcc x86_64-w64-mingw32-gcc
+          rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-gnu
 
       - name: Check production env
         working-directory: ${{ env.DEPLOY_PATH }}/api
@@ -45,11 +49,11 @@ jobs:
 
       - name: Run migrations
         working-directory: ${{ env.DEPLOY_PATH }}/api
-        run: go run ./cmd/server migrar
+        run: pnpm db:migrate
 
       - name: Build API
         working-directory: ${{ env.DEPLOY_PATH }}/api
-        run: go build -o dist/argos-server ./cmd/server
+        run: pnpm build
 
       # binários servidos pela api: os agentes se atualizam sozinhos em até 1h
       - name: Build agents

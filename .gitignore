@@ -4,6 +4,7 @@ node_modules/
 .next
 out
 dist
+target/
 *.tsbuildinfo
 
 # Gerado por `pnpm --filter @argos/api types`
@@ -14,6 +15,7 @@ docs/auditoria-seguranca.md
 
 # Config do agente (contém o token do dispositivo)
 argos-agente.json
+argos-status.json
 
 # Chave privada que assina o agente (AGENT_SIGNING_KEY)
 *.key

@@ -27,8 +27,8 @@ um painel web mostra tudo em tempo real.
 
 | Parte  | Pasta            | Tecnologia                             |
 | ------ | ---------------- | -------------------------------------- |
-| API    | `api/`           | Go, huma, sqlc, pgx                    |
-| Agente | `api/cmd/agente` | Go (serviço no Linux, Windows e macOS) |
+| API    | `api/`           | Rust, Axum, SQLx                       |
+| Agente | `api/src/bin/agente/` | Rust (serviço no Linux, Windows e macOS) |
 | Painel | `web/`           | Next.js, Better Auth, TanStack Query   |
 | Banco  | `compose.yml`    | PostgreSQL 18 + TimescaleDB            |
 
@@ -37,7 +37,7 @@ cookie de sessão com o segredo compartilhado.
 
 ## Rodando localmente
 
-Requisitos: Go 1.27+, Node.js, pnpm 11 e Docker.
+Use Rust 1.100.1 ou mais recente, Node.js, pnpm 11 e Docker.
 
 1. Copie os `.env.example` (raiz, `api/` e `web/`) para `.env` e preencha.
 2. Suba o banco: `docker compose up -d`
@@ -47,6 +47,12 @@ Requisitos: Go 1.27+, Node.js, pnpm 11 e Docker.
 6. Suba o painel: `pnpm --filter @argos/web dev` (porta 3000)
 7. Crie o primeiro usuário com `ALLOW_REGISTRATION=true` (ele vira administrador)
    e desligue o cadastro em seguida.
+
+Para usar um banco do Argos em Go, execute o mesmo `db:migrate` antes de subir
+a API Rust. O comando consulta `goose_db_version` e aplica as migrations pendentes.
+Execute `pnpm --filter @argos/api test` para testar o código Rust. Ao alterar uma
+rota ou seus tipos, atualize `api/src/openapi.json` e execute
+`pnpm --filter @argos/api types` para gerar o contrato TypeScript do painel.
 
 ## Agente
 
@@ -58,22 +64,33 @@ O agente só aceita atualizações assinadas. Gere a chave uma vez, fora do repo
 AGENT_SIGNING_KEY=/caminho/seguro/argos-agente.key pnpm --filter @argos/api agente:chave
 ```
 
-Isso grava a chave privada no caminho indicado e a pública em
-`api/cmd/agente/assinatura.pub`, embutida no binário (sem ela o agente não
-compila). Guarde um backup da chave privada: perdê-la exige reinstalar todos os
-agentes.
+O comando grava a chave privada no caminho indicado e a pública em
+`api/cmd/agente/assinatura.pub`. Guarde um backup da chave privada. Se perder a
+chave, será necessário reinstalar os agentes. Em um servidor Argos existente,
+use o `AGENT_SIGNING_KEY` atual. `pnpm --filter @argos/api agente:publica` deriva
+a chave pública correspondente. O agente requer a chave pública embutida para
+se instalar e se comunicar com a API.
 
 ### Build
 
-- Linux e Windows: `pnpm --filter @argos/api build:agente` (compila e assina)
-- macOS (num Mac, com cgo): `pnpm --filter @argos/api build:agente:mac`; os
-  binários são assinados no próximo `build:agente` do servidor
+- Linux e Windows. No Linux, instale `gcc-aarch64-linux-gnu` e
+  `gcc-mingw-w64-x86-64` (nomes no Debian/Ubuntu). Adicione os alvos com
+  `rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-gnu`.
+  Execute `pnpm --filter @argos/api build:agente` para compilar e assinar.
+- macOS. Em um Mac com as ferramentas de linha de comando do Xcode, copie
+  `assinatura.pub` para `api/cmd/agente/`. Execute
+  `rustup target add aarch64-apple-darwin x86_64-apple-darwin` e
+  `pnpm --filter @argos/api build:agente:mac`. Copie os binários para o diretório
+  `AGENT_DIST_DIR` do servidor. O próximo `build:agente` assina esses binários.
+- Para compilar e assinar só para a máquina atual, use
+  `pnpm --filter @argos/api build:agente --local`.
 
 ### Instalação
 
 No painel, em **Dispositivos → Adicionar dispositivo**, copie o comando para o
 sistema e rode como administrador. O comando traz um token de cadastro que vale
-1 hora. O agente exige HTTPS (exceto `localhost`).
+1 hora. Use HTTPS. Para desenvolvimento local, o agente também aceita HTTP em
+`localhost` e `127.0.0.1`. No Linux, a instalação como serviço usa systemd.
 
 ## Produção
 
@@ -81,6 +98,8 @@ sistema e rode como administrador. O comando traz um token de cadastro que vale
   interna) faz o HTTPS.
 - Processos gerenciados pelo pm2 (`ecosystem.config.cjs` em `api/` e `web/`).
 - Os workflows em `.github/workflows/` fazem o deploy num runner self-hosted.
+  Prepare o toolchain Rust e os compiladores cruzados da seção Build no runner
+  da API antes do primeiro deploy em Rust.
 
 ## Versionamento
 

@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Obter comando de instalação
-         * @description Comando para instalar o agente como serviço em um novo dispositivo
+         * @description Comando para instalar o agente como serviço em um novo dispositivo; o token de cadastro dele vale 1h
          */
         get: operations["obter-comando-instalacao"];
         put?: never;
@@ -440,7 +440,7 @@ export interface components {
              */
             readonly $schema?: string;
             sistema: components["schemas"]["Sistema"];
-            /** @description AGENT_ENROLL_TOKEN da api */
+            /** @description Token do comando de instalação (vale 1h) */
             tokenCadastro: string;
         };
         CadastrarAgenteOutputBody: {

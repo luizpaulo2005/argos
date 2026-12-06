@@ -6,10 +6,10 @@ INSERT INTO metrica (
 ) VALUES ($1, now(), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
 
 -- Médias por faixa de tempo; a rota escolhe a faixa para o gráfico ter ~120 pontos
--- name: ObterMetricas :many
+-- name: ObterMetricas :many-json
 SELECT
   date_bin(
-    sqlc.arg(intervalo_segundos)::float8 * interval '1 second',
+    $2::float8 * interval '1 second',
     "coletadoEm",
     '2000-01-01'::timestamptz
   )::timestamptz AS momento,
@@ -25,7 +25,7 @@ SELECT
   -- -1 = sem bateria no período (0% é uma carga válida)
   coalesce(avg("bateriaCarga"), -1)::float8 AS "bateriaCarga"
 FROM metrica
-WHERE "dispositivoId" = sqlc.arg(dispositivo_id)
-  AND "coletadoEm" >= now() - sqlc.arg(periodo_segundos)::float8 * interval '1 second'
+WHERE "dispositivoId" = $1
+  AND "coletadoEm" >= now() - $3::float8 * interval '1 second'
 GROUP BY momento
 ORDER BY momento;

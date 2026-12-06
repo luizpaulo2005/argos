@@ -1,4 +1,4 @@
--- name: ObterRegrasAlerta :many
+-- name: ObterRegrasAlerta :many-json
 SELECT tipo, limite, minutos, ativo, "updatedAt"
 FROM "regraAlerta"
 ORDER BY array_position(ARRAY['offline', 'cpu', 'memoria', 'disco', 'temperatura'], tipo);
@@ -11,13 +11,13 @@ UPDATE "regraAlerta" SET
   "updatedAt" = now()
 WHERE tipo = $1;
 
--- name: ObterAlertas :many
+-- name: ObterAlertas :many-json
 SELECT
   a.id, a."dispositivoId", d.nome AS "dispositivoNome", a.tipo, a.alvo,
   a.valor, a."iniciadoEm", a."resolvidoEm"
 FROM alerta a
 JOIN dispositivo d ON d.id = a."dispositivoId"
-WHERE NOT sqlc.arg(somente_ativos)::boolean OR a."resolvidoEm" IS NULL
+WHERE NOT $1::boolean OR a."resolvidoEm" IS NULL
 ORDER BY a."iniciadoEm" DESC
 LIMIT 200;
 
@@ -26,7 +26,7 @@ LIMIT 200;
 -- name: ObterEstadoDispositivos :many
 SELECT
   id, nome, discos, pessoal,
-  ("ultimoContato" > now() - make_interval(mins => sqlc.arg(minutos_offline)::integer))::boolean AS online
+  ("ultimoContato" > now() - make_interval(mins => $1::integer))::boolean AS online
 FROM dispositivo;
 
 -- Menor uso na janela: acima do limite em todas as coletas = alerta
@@ -39,7 +39,7 @@ SELECT
   -- 0 = sem sensor na janela (min ignora os nulos)
   coalesce(min("temperaturaCpu"), 0)::double precision AS "temperaturaMinima"
 FROM metrica
-WHERE "coletadoEm" > now() - make_interval(mins => sqlc.arg(minutos)::integer)
+WHERE "coletadoEm" > now() - make_interval(mins => $1::integer)
 GROUP BY "dispositivoId";
 
 -- name: ObterAlertasAbertos :many
