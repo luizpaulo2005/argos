@@ -1,0 +1,67 @@
+[package]
+name = "argos"
+version = "1.3.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[features]
+default = ["servidor", "agente", "assinatura"]
+servidor = ["dep:axum", "dep:dotenvy", "dep:percent-encoding", "dep:sqlx", "dep:tower", "dep:tower-http", "dep:tracing-subscriber", "dep:url"]
+agente = ["dep:chrono", "dep:sysinfo", "dep:tempfile", "dep:url", "dep:plist", "dep:tao", "dep:tray-icon", "dep:windows-service", "dep:windows-sys", "dep:winreg"]
+assinatura = ["dep:dotenvy", "dep:tempfile"]
+distribuicao = ["agente"]
+
+[[bin]]
+name = "argos-server"
+path = "src/bin/server/main.rs"
+required-features = ["servidor"]
+
+[[bin]]
+name = "argos-agente"
+path = "src/bin/agente/main.rs"
+required-features = ["agente"]
+
+[[bin]]
+name = "argos-assinar"
+path = "src/bin/assinar.rs"
+required-features = ["assinatura"]
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", optional = true }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"], optional = true }
+dotenvy = { version = "0.15", optional = true }
+hex = "0.4"
+percent-encoding = { version = "2", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-native-roots", "uuid", "json"], optional = true }
+sysinfo = { version = "0.40", optional = true }
+tempfile = { version = "3", optional = true }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tower = { version = "0.5", features = ["util"], optional = true }
+tower-http = { version = "0.6", features = ["fs"], optional = true }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", optional = true }
+url = { version = "2", optional = true }
+uuid = { version = "1", features = ["serde"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tao = { version = "0.35", optional = true }
+tray-icon = { version = "0.24", default-features = false, optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = { version = "1", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-service = { version = "0.8", optional = true }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_Console", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell"], optional = true }
+winreg = { version = "0.56", optional = true }
+
+[build-dependencies]
+base64 = "0.22"

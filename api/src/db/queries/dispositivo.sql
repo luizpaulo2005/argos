@@ -11,6 +11,7 @@ RETURNING id;
 WITH anterior AS (
   SELECT atual.id, atual."versaoAgente" FROM dispositivo atual
   WHERE atual."tokenHash" = $1
+  FOR UPDATE
 )
 UPDATE dispositivo d SET
   hostname = $2,
@@ -35,7 +36,7 @@ FROM anterior
 WHERE d.id = anterior.id
 RETURNING d.id, d.nome, anterior."versaoAgente" AS "versaoAnterior";
 
--- name: ObterDispositivos :many
+-- name: ObterDispositivos :many-json
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoAgente", "cpuUso",
   "memoriaUsada", "memoriaTotal", "temperaturaCpu", bateria, pessoal,
@@ -44,7 +45,7 @@ SELECT
 FROM dispositivo
 ORDER BY nome;
 
--- name: ObterDispositivo :one
+-- name: ObterDispositivo :one-json
 SELECT
   id, nome, hostname, ip, sistema, plataforma, "versaoSistema", kernel,
   arquitetura, "versaoAgente", "cpuUso", "memoriaUsada", "memoriaTotal",
@@ -52,6 +53,11 @@ SELECT
   ("ultimoContato" > now() - interval '90 seconds')::boolean AS online
 FROM dispositivo
 WHERE id = $1;
+
+-- Protege a decisão sobre autorização e estado enquanto o comando é enfileirado.
+-- name: BloquearDispositivo :one
+SELECT nome, "versaoAgente", pessoal, ("ultimoContato" > now() - interval '90 seconds') AS online
+FROM dispositivo WHERE id = $1 FOR UPDATE;
 
 -- name: AtualizarInventario :execrows
 UPDATE dispositivo SET

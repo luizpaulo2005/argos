@@ -1,0 +1,2064 @@
+{
+  "components": {
+    "schemas": {
+      "Amostra": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/Amostra.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "bateria": {
+            "$ref": "#/components/schemas/Bateria",
+            "description": "Ausente em dispositivo sem bateria"
+          },
+          "cpuUso": {
+            "description": "Percentual de uso de CPU",
+            "format": "double",
+            "type": "number"
+          },
+          "discos": {
+            "items": {
+              "$ref": "#/components/schemas/Disco"
+            },
+            "maxItems": 64,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "load1": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoriaTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memoriaUsada": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "redeEnviadosBps": {
+            "description": "Bytes por segundo",
+            "format": "int64",
+            "type": "integer"
+          },
+          "redeRecebidosBps": {
+            "description": "Bytes por segundo",
+            "format": "int64",
+            "type": "integer"
+          },
+          "sistema": {
+            "$ref": "#/components/schemas/Sistema"
+          },
+          "swapTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "swapUsada": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "temperaturaCpu": {
+            "description": "°C; 0 = sem sensor (agente 0.7.0+)",
+            "format": "double",
+            "type": "number"
+          },
+          "temperaturas": {
+            "description": "CPU, GPU, discos, bateria...",
+            "items": {
+              "$ref": "#/components/schemas/Temperatura"
+            },
+            "maxItems": 32,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "uptime": {
+            "description": "Segundos desde o boot",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sistema",
+          "cpuUso",
+          "load1",
+          "memoriaUsada",
+          "memoriaTotal",
+          "swapUsada",
+          "swapTotal",
+          "redeRecebidosBps",
+          "redeEnviadosBps",
+          "uptime",
+          "discos"
+        ],
+        "type": "object"
+      },
+      "AtualizarAgentesOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/AtualizarAgentesOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "enviados": {
+            "description": "Dispositivos online que vão conferir a atualização agora",
+            "format": "int64",
+            "type": "integer"
+          },
+          "ignorados": {
+            "description": "Offline ou agente anterior à 0.5.0 (atualizam sozinhos em até 1h)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enviados",
+          "ignorados"
+        ],
+        "type": "object"
+      },
+      "AtualizarRegraAlertaInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/AtualizarRegraAlertaInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "ativo": {
+            "type": "boolean"
+          },
+          "limite": {
+            "description": "Percentual; °C na temperatura (ignorado no offline)",
+            "format": "double",
+            "maximum": 150,
+            "minimum": 0,
+            "type": "number"
+          },
+          "minutos": {
+            "description": "Tempo contínuo na condição (ignorado no disco)",
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limite",
+          "minutos",
+          "ativo"
+        ],
+        "type": "object"
+      },
+      "AtualizarRegraEventoInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/AtualizarRegraEventoInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "ativo": {
+            "description": "Avisar no Telegram",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ativo"
+        ],
+        "type": "object"
+      },
+      "Bateria": {
+        "additionalProperties": false,
+        "properties": {
+          "carga": {
+            "description": "Percentual",
+            "format": "double",
+            "type": "number"
+          },
+          "carregando": {
+            "type": "boolean"
+          },
+          "naTomada": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "carga",
+          "carregando",
+          "naTomada"
+        ],
+        "type": "object"
+      },
+      "CadastrarAgenteInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/CadastrarAgenteInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "sistema": {
+            "$ref": "#/components/schemas/Sistema"
+          },
+          "tokenCadastro": {
+            "description": "Token do comando de instalação (vale 1h)",
+            "maxLength": 128,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tokenCadastro",
+          "sistema"
+        ],
+        "type": "object"
+      },
+      "CadastrarAgenteOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/CadastrarAgenteOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "token": {
+            "description": "Token exclusivo do dispositivo, enviado em cada coleta",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "Comando": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "desligar",
+              "reiniciar",
+              "atualizar",
+              "reiniciar-agente"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo"
+        ],
+        "type": "object"
+      },
+      "Disco": {
+        "additionalProperties": false,
+        "properties": {
+          "ponto": {
+            "description": "Ponto de montagem (/, C:)",
+            "type": "string"
+          },
+          "total": {
+            "description": "Bytes totais",
+            "format": "int64",
+            "type": "integer"
+          },
+          "usado": {
+            "description": "Bytes usados",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ponto",
+          "usado",
+          "total"
+        ],
+        "type": "object"
+      },
+      "DiscoFisico": {
+        "additionalProperties": false,
+        "properties": {
+          "interface": {
+            "description": "NVMe, SATA, USB...",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "modelo": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "numeroSerie": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "tamanho": {
+            "description": "Bytes",
+            "format": "int64",
+            "type": "integer"
+          },
+          "tipo": {
+            "description": "NVMe, SSD ou HDD (vazio se o sistema não informar)",
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "modelo",
+          "numeroSerie",
+          "tamanho",
+          "tipo",
+          "interface"
+        ],
+        "type": "object"
+      },
+      "EnviarComandoInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/EnviarComandoInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "desligar",
+              "reiniciar",
+              "atualizar",
+              "reiniciar-agente"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo"
+        ],
+        "type": "object"
+      },
+      "ErroApi": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ErroApi.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "detalhes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "InterfaceRede": {
+        "additionalProperties": false,
+        "properties": {
+          "ips": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mac": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "mac",
+          "ips"
+        ],
+        "type": "object"
+      },
+      "Inventario": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/Inventario.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "bateria": {
+            "$ref": "#/components/schemas/SaudeBateria",
+            "description": "Agente 1.1.0+; ausente sem bateria"
+          },
+          "bios": {
+            "description": "BIOS/UEFI ou firmware (boot ROM no Mac)",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "discosFisicos": {
+            "description": "Agente 0.3.0+",
+            "items": {
+              "$ref": "#/components/schemas/DiscoFisico"
+            },
+            "maxItems": 64,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fabricante": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "gpus": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "interfaces": {
+            "items": {
+              "$ref": "#/components/schemas/InterfaceRede"
+            },
+            "maxItems": 64,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "memoriaTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memorias": {
+            "items": {
+              "$ref": "#/components/schemas/ModuloMemoria"
+            },
+            "maxItems": 64,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "modelo": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "monitores": {
+            "description": "Agente 0.3.0+",
+            "items": {
+              "$ref": "#/components/schemas/Monitor"
+            },
+            "maxItems": 16,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "numeroSerie": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "placaMae": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "processador": {
+            "$ref": "#/components/schemas/Processador"
+          }
+        },
+        "required": [
+          "fabricante",
+          "modelo",
+          "numeroSerie",
+          "placaMae",
+          "bios",
+          "processador",
+          "memoriaTotal",
+          "memorias",
+          "gpus",
+          "interfaces"
+        ],
+        "type": "object"
+      },
+      "MarcarDispositivoPessoalInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/MarcarDispositivoPessoalInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pessoal": {
+            "description": "Aparelho pessoal: sem desligar/reiniciar e sem alerta de offline",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pessoal"
+        ],
+        "type": "object"
+      },
+      "ModuloMemoria": {
+        "additionalProperties": false,
+        "properties": {
+          "fabricante": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "modelo": {
+            "description": "Part number",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "numeroSerie": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "slot": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "tamanho": {
+            "description": "Bytes",
+            "format": "int64",
+            "type": "integer"
+          },
+          "tipo": {
+            "description": "DDR4, DDR5, LPDDR5...",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "velocidadeMts": {
+            "description": "MT/s",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slot",
+          "tamanho",
+          "tipo",
+          "velocidadeMts",
+          "fabricante"
+        ],
+        "type": "object"
+      },
+      "Monitor": {
+        "additionalProperties": false,
+        "properties": {
+          "fabricante": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "modelo": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "numeroSerie": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "resolucao": {
+            "description": "Resolução nativa, ex: 1920x1080 (vazio no Windows)",
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fabricante",
+          "modelo",
+          "numeroSerie",
+          "resolucao"
+        ],
+        "type": "object"
+      },
+      "ObterAlertasRow": {
+        "additionalProperties": false,
+        "properties": {
+          "alvo": {
+            "type": "string"
+          },
+          "dispositivoId": {
+            "type": "string"
+          },
+          "dispositivoNome": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "iniciadoEm": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resolvidoEm": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "valor": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "dispositivoId",
+          "dispositivoNome",
+          "tipo",
+          "alvo",
+          "valor",
+          "iniciadoEm",
+          "resolvidoEm"
+        ],
+        "type": "object"
+      },
+      "ObterComandoInstalacaoOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ObterComandoInstalacaoOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "linux": {
+            "description": "Linux e macOS",
+            "type": "string"
+          },
+          "servidor": {
+            "description": "API_PUBLIC_URL usada nos comandos; o web troca o host para instalar pela VPN",
+            "type": "string"
+          },
+          "windows": {
+            "description": "PowerShell como administrador",
+            "type": "string"
+          }
+        },
+        "required": [
+          "linux",
+          "windows",
+          "servidor"
+        ],
+        "type": "object"
+      },
+      "ObterDispositivoRow": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ObterDispositivoRow.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "arquitetura": {
+            "type": "string"
+          },
+          "bateria": {
+            "$ref": "#/components/schemas/Bateria"
+          },
+          "cpuUso": {
+            "format": "double",
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "discos": {
+            "items": {
+              "$ref": "#/components/schemas/Disco"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inventario": {
+            "$ref": "#/components/schemas/Inventario"
+          },
+          "inventarioEm": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ip": {
+            "type": "string"
+          },
+          "kernel": {
+            "type": "string"
+          },
+          "memoriaTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memoriaUsada": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "pessoal": {
+            "type": "boolean"
+          },
+          "plataforma": {
+            "type": "string"
+          },
+          "sistema": {
+            "type": "string"
+          },
+          "temperaturaCpu": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "temperaturas": {
+            "items": {
+              "$ref": "#/components/schemas/Temperatura"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ultimoContato": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uptime": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "versaoAgente": {
+            "type": "string"
+          },
+          "versaoSistema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "hostname",
+          "ip",
+          "sistema",
+          "plataforma",
+          "versaoSistema",
+          "kernel",
+          "arquitetura",
+          "versaoAgente",
+          "cpuUso",
+          "memoriaUsada",
+          "memoriaTotal",
+          "temperaturaCpu",
+          "temperaturas",
+          "bateria",
+          "pessoal",
+          "uptime",
+          "discos",
+          "inventario",
+          "inventarioEm",
+          "ultimoContato",
+          "createdAt",
+          "online"
+        ],
+        "type": "object"
+      },
+      "ObterDispositivosRow": {
+        "additionalProperties": false,
+        "properties": {
+          "bateria": {
+            "$ref": "#/components/schemas/Bateria"
+          },
+          "cpuUso": {
+            "format": "double",
+            "type": "number"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "memoriaTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memoriaUsada": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "pessoal": {
+            "type": "boolean"
+          },
+          "plataforma": {
+            "type": "string"
+          },
+          "sistema": {
+            "type": "string"
+          },
+          "temperaturaCpu": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ultimoContato": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "versaoAgente": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "hostname",
+          "ip",
+          "sistema",
+          "plataforma",
+          "versaoAgente",
+          "cpuUso",
+          "memoriaUsada",
+          "memoriaTotal",
+          "temperaturaCpu",
+          "bateria",
+          "pessoal",
+          "ultimoContato",
+          "online"
+        ],
+        "type": "object"
+      },
+      "ObterEventosRow": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detalhe": {
+            "type": "string"
+          },
+          "dispositivoId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dispositivoNome": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "usuarioNome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "dispositivoId",
+          "dispositivoNome",
+          "usuarioNome",
+          "detalhe",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "ObterMetricasRow": {
+        "additionalProperties": false,
+        "properties": {
+          "bateriaCarga": {
+            "format": "double",
+            "type": "number"
+          },
+          "cpuUso": {
+            "format": "double",
+            "type": "number"
+          },
+          "load1": {
+            "format": "double",
+            "type": "number"
+          },
+          "memoriaTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "memoriaUsada": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "momento": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "redeEnviadosBps": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "redeRecebidosBps": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "swapUsada": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "temperaturaCpu": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "momento",
+          "cpuUso",
+          "load1",
+          "memoriaUsada",
+          "memoriaTotal",
+          "swapUsada",
+          "redeRecebidosBps",
+          "redeEnviadosBps",
+          "temperaturaCpu",
+          "bateriaCarga"
+        ],
+        "type": "object"
+      },
+      "Processador": {
+        "additionalProperties": false,
+        "properties": {
+          "frequenciaMhz": {
+            "format": "double",
+            "type": "number"
+          },
+          "modelo": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "nucleos": {
+            "description": "Núcleos físicos",
+            "format": "int64",
+            "type": "integer"
+          },
+          "threads": {
+            "description": "Núcleos lógicos",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "modelo",
+          "nucleos",
+          "threads",
+          "frequenciaMhz"
+        ],
+        "type": "object"
+      },
+      "RegraAlerta": {
+        "additionalProperties": false,
+        "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
+          "limite": {
+            "format": "double",
+            "type": "number"
+          },
+          "minutos": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "limite",
+          "minutos",
+          "ativo",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RegraEvento": {
+        "additionalProperties": false,
+        "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "ativo",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RenomearDispositivoInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/RenomearDispositivoInputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "type": "object"
+      },
+      "RespostaMetricas": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/RespostaMetricas.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "comando": {
+            "$ref": "#/components/schemas/Comando",
+            "description": "Comando pendente para o agente executar"
+          }
+        },
+        "type": "object"
+      },
+      "SaudeBateria": {
+        "additionalProperties": false,
+        "properties": {
+          "capacidadeAtual": {
+            "description": "mAh ou mWh, conforme o sistema",
+            "format": "int64",
+            "type": "integer"
+          },
+          "capacidadeProjeto": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ciclos": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "saude": {
+            "description": "% da capacidade original",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "saude",
+          "ciclos",
+          "capacidadeAtual",
+          "capacidadeProjeto"
+        ],
+        "type": "object"
+      },
+      "Sistema": {
+        "additionalProperties": false,
+        "properties": {
+          "arquitetura": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "hostname": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ip": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "kernel": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "plataforma": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "sistema": {
+            "description": "linux, windows, darwin",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "versaoAgente": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "versaoSistema": {
+            "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "required": [
+          "hostname",
+          "ip",
+          "sistema",
+          "plataforma",
+          "versaoSistema",
+          "kernel",
+          "arquitetura",
+          "versaoAgente"
+        ],
+        "type": "object"
+      },
+      "Temperatura": {
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "cpu",
+              "gpu",
+              "disco",
+              "bateria",
+              "outro"
+            ],
+            "type": "string"
+          },
+          "valor": {
+            "description": "°C",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "valor"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Argos API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/agente/cadastro": {
+      "post": {
+        "description": "Troca o token de cadastro por um token exclusivo do dispositivo",
+        "operationId": "cadastrar-agente",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastrarAgenteInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadastrarAgenteOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cadastrar agente",
+        "tags": [
+          "agente"
+        ]
+      }
+    },
+    "/agente/comando-instalacao": {
+      "get": {
+        "description": "Comando para instalar o agente como serviço em um novo dispositivo; o token de cadastro dele vale 1h",
+        "operationId": "obter-comando-instalacao",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObterComandoInstalacaoOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter comando de instalação",
+        "tags": [
+          "agente"
+        ]
+      }
+    },
+    "/agente/inventario": {
+      "post": {
+        "description": "Recebe o hardware do dispositivo (ao iniciar o agente e a cada 6h)",
+        "operationId": "enviar-inventario",
+        "parameters": [
+          {
+            "description": "Bearer \u003ctoken do agente\u003e",
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "description": "Bearer \u003ctoken do agente\u003e",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Inventario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Enviar inventário",
+        "tags": [
+          "agente"
+        ]
+      }
+    },
+    "/agente/metricas": {
+      "post": {
+        "description": "Recebe a coleta do agente (a cada 30s) e devolve o comando pendente, se houver",
+        "operationId": "enviar-metricas",
+        "parameters": [
+          {
+            "description": "Bearer \u003ctoken do agente\u003e",
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "schema": {
+              "description": "Bearer \u003ctoken do agente\u003e",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Amostra"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaMetricas"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Enviar métricas",
+        "tags": [
+          "agente"
+        ]
+      }
+    },
+    "/alerta": {
+      "get": {
+        "description": "Os 200 alertas mais recentes; resolvidoEm nulo = ainda ativo",
+        "operationId": "obter-alertas",
+        "parameters": [
+          {
+            "description": "Só os alertas ainda não resolvidos",
+            "explode": false,
+            "in": "query",
+            "name": "somenteAtivos",
+            "schema": {
+              "description": "Só os alertas ainda não resolvidos",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObterAlertasRow"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter alertas",
+        "tags": [
+          "alerta"
+        ]
+      }
+    },
+    "/alerta/regra": {
+      "get": {
+        "description": "Limites globais (offline, cpu, memoria, disco), valem para todos os dispositivos",
+        "operationId": "obter-regras-alerta",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RegraAlerta"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter regras de alerta",
+        "tags": [
+          "alerta"
+        ]
+      }
+    },
+    "/alerta/regra/{tipo}": {
+      "put": {
+        "operationId": "atualizar-regra-alerta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tipo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "offline",
+                "cpu",
+                "memoria",
+                "disco",
+                "temperatura"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarRegraAlertaInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Atualizar regra de alerta",
+        "tags": [
+          "alerta"
+        ]
+      }
+    },
+    "/dispositivo": {
+      "get": {
+        "description": "Lista os dispositivos com status e último uso de CPU e memória",
+        "operationId": "obter-dispositivos",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObterDispositivosRow"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter dispositivos",
+        "tags": [
+          "dispositivo"
+        ]
+      }
+    },
+    "/dispositivo/atualizar-agentes": {
+      "post": {
+        "description": "Manda todos os agentes online conferirem a atualização agora; quem já tem o binário atual não baixa nada",
+        "operationId": "atualizar-agentes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtualizarAgentesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Atualizar agentes",
+        "tags": [
+          "dispositivo"
+        ]
+      }
+    },
+    "/dispositivo/{id}": {
+      "delete": {
+        "description": "Remove o dispositivo e todas as métricas dele; o agente passa a receber 401",
+        "operationId": "remover-dispositivo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Remover dispositivo",
+        "tags": [
+          "dispositivo"
+        ]
+      },
+      "get": {
+        "description": "Dados do dispositivo e retrato da última coleta (discos, uptime)",
+        "operationId": "obter-dispositivo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObterDispositivoRow"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter dispositivo",
+        "tags": [
+          "dispositivo"
+        ]
+      },
+      "patch": {
+        "description": "Define um nome amigável; o hostname continua o que o agente informa",
+        "operationId": "renomear-dispositivo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenomearDispositivoInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Renomear dispositivo",
+        "tags": [
+          "dispositivo"
+        ]
+      }
+    },
+    "/dispositivo/{id}/comando": {
+      "post": {
+        "description": "O agente recebe na próxima coleta (até 30s). Desligar/reiniciar dão 1 minuto de aviso; atualizar busca o binário novo na hora; reiniciar-agente reinicia só o serviço",
+        "operationId": "enviar-comando",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnviarComandoInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Enviar comando",
+        "tags": [
+          "dispositivo"
+        ]
+      }
+    },
+    "/dispositivo/{id}/metricas": {
+      "get": {
+        "description": "Série de CPU, memória, swap e rede no período, em ~120 pontos",
+        "operationId": "obter-metricas-dispositivo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "periodo",
+            "schema": {
+              "default": "1h",
+              "enum": [
+                "1h",
+                "6h",
+                "24h",
+                "7d",
+                "30d"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObterMetricasRow"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter métricas do dispositivo",
+        "tags": [
+          "dispositivo"
+        ]
+      }
+    },
+    "/dispositivo/{id}/pessoal": {
+      "put": {
+        "operationId": "marcar-dispositivo-pessoal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarcarDispositivoPessoalInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Marcar dispositivo como pessoal",
+        "tags": [
+          "dispositivo"
+        ]
+      }
+    },
+    "/evento": {
+      "get": {
+        "description": "Os 200 eventos mais recentes: cadastros, remoções, comandos e atualizações de agente",
+        "operationId": "obter-eventos",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObterEventosRow"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter eventos",
+        "tags": [
+          "evento"
+        ]
+      }
+    },
+    "/evento/regra": {
+      "get": {
+        "description": "Quais tipos de evento são avisados no Telegram (o histórico grava todos)",
+        "operationId": "obter-regras-evento",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RegraEvento"
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Obter regras de evento",
+        "tags": [
+          "evento"
+        ]
+      }
+    },
+    "/evento/regra/{tipo}": {
+      "put": {
+        "operationId": "atualizar-regra-evento",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tipo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "dispositivo-cadastrado",
+                "dispositivo-removido",
+                "comando-enviado",
+                "agente-atualizado"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarRegraEventoInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroApi"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Atualizar regra de evento",
+        "tags": [
+          "evento"
+        ]
+      }
+    }
+  }
+}

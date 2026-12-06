@@ -12,16 +12,16 @@
     }
   },
   "scripts": {
-    "dev": "go run ./cmd/server",
-    "build": "go build -o dist/argos-server ./cmd/server",
-    "build:agente": "export CGO_ENABLED=0 && GOOS=linux GOARCH=amd64 go build -o dist/argos-agente-linux-amd64 ./cmd/agente && GOOS=linux GOARCH=arm64 go build -o dist/argos-agente-linux-arm64 ./cmd/agente && GOOS=windows GOARCH=amd64 go build -o dist/argos-agente-windows-amd64.exe ./cmd/agente && go run ./cmd/assinar",
-    "build:agente:mac": "export CGO_ENABLED=1 GOOS=darwin && GOARCH=arm64 go build -o dist/argos-agente-darwin-arm64 ./cmd/agente && GOARCH=amd64 CC='clang -arch x86_64' go build -o dist/argos-agente-darwin-amd64 ./cmd/agente",
-    "agente:chave": "go run ./cmd/assinar chave",
-    "start": "./dist/argos-server",
-    "test": "go test ./...",
-    "types": "go run ./cmd/server openapi > openapi.json && openapi-typescript openapi.json -o src/types/index.ts",
-    "db:generate": "go tool sqlc generate",
-    "db:migrate": "go run ./cmd/server migrar"
+    "dev": "cargo run --locked --no-default-features --features servidor --bin argos-server",
+    "build": "node ./scripts/cargo.mjs servidor",
+    "build:agente": "node ./scripts/cargo.mjs agentes",
+    "build:agente:mac": "node ./scripts/cargo.mjs mac",
+    "agente:chave": "cargo run --locked --no-default-features --features assinatura --bin argos-assinar -- chave",
+    "agente:publica": "cargo run --locked --no-default-features --features assinatura --bin argos-assinar -- publica",
+    "start": "node ./scripts/cargo.mjs iniciar",
+    "test": "cargo test --locked",
+    "types": "node ./scripts/cargo.mjs tipos && openapi-typescript openapi.json -o src/types/index.ts",
+    "db:migrate": "cargo run --locked --no-default-features --features servidor --bin argos-server -- migrar"
   },
   "devDependencies": {
     "openapi-typescript": "7.13.0"

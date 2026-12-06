@@ -2,7 +2,7 @@
 INSERT INTO evento (tipo, "dispositivoId", "dispositivoNome", "usuarioNome", detalhe)
 VALUES ($1, $2, $3, $4, $5);
 
--- name: ObterEventos :many
+-- name: ObterEventos :many-json
 SELECT id, tipo, "dispositivoId", "dispositivoNome", "usuarioNome", detalhe, "createdAt"
 FROM evento
 ORDER BY "createdAt" DESC
@@ -17,9 +17,9 @@ WHERE "notificadoEm" IS NULL
 ORDER BY "createdAt";
 
 -- name: MarcarEventosNotificados :exec
-UPDATE evento SET "notificadoEm" = now() WHERE id = ANY(sqlc.arg(ids)::uuid[]);
+UPDATE evento SET "notificadoEm" = now() WHERE id = ANY($1::uuid[]);
 
--- name: ObterRegrasEvento :many
+-- name: ObterRegrasEvento :many-json
 SELECT tipo, ativo, "updatedAt"
 FROM "regraEvento"
 ORDER BY array_position(
