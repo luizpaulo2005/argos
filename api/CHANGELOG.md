@@ -1,5 +1,10 @@
 # @argos/api
 
+## 1.0.2
+### Patch Changes
+
+- 4ca3cb4: Read LibreHardwareMonitor sensors from its local web server, since newer versions no longer expose WMI
+
 ## 1.0.1
 ### Patch Changes
 
