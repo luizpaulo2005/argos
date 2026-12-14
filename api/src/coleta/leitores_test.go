@@ -256,6 +256,25 @@ func TestCpuLhm(t *testing.T) {
 	if obtido := cpuLhm([]sensorLhm{{"Core (Tctl/Tdie)", "/amdcpu/0/temperature/2", 55.5}}); obtido != 55.5 {
 		t.Errorf("amd: %v", obtido)
 	}
+	dataJson := `{"id":0,"Text":"Sensor","Children":[{"id":1,"Text":"STRIX","Children":[
+		{"id":2,"Text":"Intel Core Ultra 7","HardwareId":"/intelcpu/0","Children":[
+			{"id":3,"Text":"Temperatures","Children":[
+				{"id":4,"Text":"Core #1","SensorId":"/intelcpu/0/temperature/0","Type":"Temperature","Value":"41,0 °C","RawValue":41.0,"Children":[]},
+				{"id":5,"Text":"CPU Package","SensorId":"/intelcpu/0/temperature/20","Type":"Temperature","Value":"39,0 °C","RawValue":39.0,"Children":[]},
+				{"id":6,"Text":"Core #2","SensorId":"/intelcpu/0/temperature/1","Type":"Temperature","Value":"-","RawValue":null,"Children":[]}]},
+			{"id":7,"Text":"Load","Children":[
+				{"id":8,"Text":"CPU Total","SensorId":"/intelcpu/0/load/0","Type":"Load","Value":"12,0 %","RawValue":12.0,"Children":[]}]}]}]}]}`
+	sensores := lerDataJsonLhm([]byte(dataJson))
+	if len(sensores) != 3 || sensores[1] != (sensorLhm{"CPU Package", "/intelcpu/0/temperature/20", 39}) {
+		t.Errorf("data.json: %+v", sensores)
+	}
+	if obtido := cpuLhm(sensores); obtido != 39 {
+		t.Errorf("data.json deveria dar o pacote: %v", obtido)
+	}
+	if lerDataJsonLhm([]byte("<html>")) != nil {
+		t.Error("resposta inválida deveria ser nil")
+	}
+
 	// sem PawnIO o LHM devolve 0 nos núcleos
 	if obtido := cpuLhm([]sensorLhm{{"CPU Package", "/intelcpu/0/temperature/20", 0}}); obtido != 0 {
 		t.Errorf("sem driver deveria ser 0: %v", obtido)

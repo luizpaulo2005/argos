@@ -2,6 +2,7 @@ package coleta
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os/exec"
 	"slices"
@@ -65,11 +66,41 @@ func (c *Coletor) acpiConfiavel(valor float64) bool {
 	return c.acpiVariou
 }
 
-// sensorLhm é uma linha da classe Sensor do WMI do LibreHardwareMonitor
+// sensorLhm é um sensor de temperatura do LibreHardwareMonitor
 type sensorLhm struct {
 	Name       string
 	Identifier string
-	Value      float32
+	Value      float64
+}
+
+// noLhm é um nó da árvore do data.json (computador → hardware → tipo → sensor)
+type noLhm struct {
+	Text     string
+	SensorId string
+	Type     string
+	// RawValue: número sem formatação (Value vem como texto "39,0 °C")
+	RawValue float64
+	Children []noLhm
+}
+
+// lerDataJsonLhm achata a árvore do data.json nos sensores de temperatura
+func lerDataJsonLhm(dados []byte) []sensorLhm {
+	var raiz noLhm
+	if json.Unmarshal(dados, &raiz) != nil {
+		return nil
+	}
+	var lista []sensorLhm
+	var visitar func(no noLhm)
+	visitar = func(no noLhm) {
+		if no.Type == "Temperature" {
+			lista = append(lista, sensorLhm{Name: no.Text, Identifier: no.SensorId, Value: no.RawValue})
+		}
+		for _, filho := range no.Children {
+			visitar(filho)
+		}
+	}
+	visitar(raiz)
+	return lista
 }
 
 // cpuLhm escolhe a CPU entre os sensores do LibreHardwareMonitor: o pacote
@@ -77,7 +108,7 @@ type sensorLhm struct {
 func cpuLhm(lista []sensorLhm) float64 {
 	maior := 0.0
 	for _, sensor := range lista {
-		valor := float64(sensor.Value)
+		valor := sensor.Value
 		if !leituraValida(valor) || !(strings.HasPrefix(sensor.Identifier, "/intelcpu/") || strings.HasPrefix(sensor.Identifier, "/amdcpu/")) {
 			continue
 		}
