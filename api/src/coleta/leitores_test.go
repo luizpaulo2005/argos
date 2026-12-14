@@ -200,25 +200,65 @@ func TestMaiorTemperaturaCpu(t *testing.T) {
 		nome     string
 		lista    []sensors.TemperatureStat
 		esperado float64
+		acpi     bool
 	}{
 		{"apple silicon ignora calibração e sensor sem leitura", []sensors.TemperatureStat{
 			sensor("PMU tdie6", 42.2), sensor("PMU2 tdie3", 34.3), sensor("PMU tcal", 51.8),
 			sensor("PMU tdev1", -22), sensor("gas gauge battery", 26), sensor("NAND CH0 temp", 35),
-		}, 42.2},
+		}, 42.2, false},
 		{"linux intel prefere o pacote aos núcleos e ao nvme", []sensors.TemperatureStat{
 			sensor("coretemp_core_0", 61), sensor("coretemp_package_id_0", 58),
 			sensor("nvme_composite", 70), sensor("acpitz", 40),
-		}, 58},
-		{"linux amd", []sensors.TemperatureStat{sensor("k10temp_tctl", 55.5), sensor("acpitz", 30)}, 55.5},
-		{"mac intel", []sensors.TemperatureStat{sensor("TC0P", 48), sensor("TG0D", 60), sensor("TA0P", 0)}, 48},
-		{"windows zona acpi", []sensors.TemperatureStat{sensor(`ACPI\ThermalZone\TZ00_0`, 27.8)}, 27.8},
-		{"sem sensor de cpu", []sensors.TemperatureStat{sensor("nvme_composite", 40)}, 0},
-		{"sem sensores", nil, 0},
+		}, 58, false},
+		{"linux amd", []sensors.TemperatureStat{sensor("k10temp_tctl", 55.5), sensor("acpitz", 30)}, 55.5, false},
+		{"mac intel", []sensors.TemperatureStat{sensor("TC0P", 48), sensor("TG0D", 60), sensor("TA0P", 0)}, 48, false},
+		{"windows zona acpi", []sensors.TemperatureStat{sensor(`ACPI\ThermalZone\TZ00_0`, 27.8)}, 27.8, true},
+		{"sem sensor de cpu", []sensors.TemperatureStat{sensor("nvme_composite", 40)}, 0, false},
+		{"sem sensores", nil, 0, false},
 	}
 	for _, caso := range casos {
-		if obtido := maiorTemperaturaCpu(caso.lista); obtido != caso.esperado {
-			t.Errorf("%s: obteve %v, esperado %v", caso.nome, obtido, caso.esperado)
+		if obtido, acpi := maiorTemperaturaCpu(caso.lista); obtido != caso.esperado || acpi != caso.acpi {
+			t.Errorf("%s: obteve %v (acpi %v), esperado %v (acpi %v)", caso.nome, obtido, acpi, caso.esperado, caso.acpi)
 		}
+	}
+}
+
+func TestAcpiConfiavel(t *testing.T) {
+	var c Coletor
+	for range 3 {
+		if c.acpiConfiavel(27.8) {
+			t.Fatal("valor fixo não deveria ser confiável")
+		}
+	}
+	if !c.acpiConfiavel(31) || !c.acpiConfiavel(27.8) {
+		t.Error("depois de variar uma vez deveria continuar confiável")
+	}
+}
+
+func TestCpuLhm(t *testing.T) {
+	intel := []sensorLhm{
+		{"Core #1", "/intelcpu/0/temperature/0", 41},
+		{"Core #1 Distance to TjMax", "/intelcpu/0/temperature/10", 64},
+		{"CPU Package", "/intelcpu/0/temperature/20", 39},
+		{"GPU Core", "/gpu-nvidia/0/temperature/0", 50},
+	}
+	if obtido := cpuLhm(intel); obtido != 39 {
+		t.Errorf("intel deveria usar o pacote: %v", obtido)
+	}
+	semPacote := []sensorLhm{
+		{"Core #1", "/intelcpu/0/temperature/0", 41},
+		{"Core #2", "/intelcpu/0/temperature/1", 45},
+		{"Core #1 Distance to TjMax", "/intelcpu/0/temperature/10", 64},
+	}
+	if obtido := cpuLhm(semPacote); obtido != 45 {
+		t.Errorf("sem pacote deveria usar o núcleo mais quente: %v", obtido)
+	}
+	if obtido := cpuLhm([]sensorLhm{{"Core (Tctl/Tdie)", "/amdcpu/0/temperature/2", 55.5}}); obtido != 55.5 {
+		t.Errorf("amd: %v", obtido)
+	}
+	// sem PawnIO o LHM devolve 0 nos núcleos
+	if obtido := cpuLhm([]sensorLhm{{"CPU Package", "/intelcpu/0/temperature/20", 0}}); obtido != 0 {
+		t.Errorf("sem driver deveria ser 0: %v", obtido)
 	}
 }
 
@@ -312,7 +352,7 @@ func TestClassificarTemperaturas(t *testing.T) {
 		{Nome: "NVMe 2", Tipo: "disco", Valor: 44},
 		{Nome: "Wi-Fi", Tipo: "outro", Valor: 39},
 	}
-	if obtido := classificarTemperaturas(linux); !reflect.DeepEqual(obtido, esperado) {
+	if obtido := classificarTemperaturas(58, linux); !reflect.DeepEqual(obtido, esperado) {
 		t.Errorf("linux: obteve %+v", obtido)
 	}
 
@@ -324,7 +364,7 @@ func TestClassificarTemperaturas(t *testing.T) {
 		{Nome: "SSD", Tipo: "disco", Valor: 35},
 		{Nome: "Bateria", Tipo: "bateria", Valor: 26},
 	}
-	if obtido := classificarTemperaturas(appleSilicon); !reflect.DeepEqual(obtido, esperado) {
+	if obtido := classificarTemperaturas(42.2, appleSilicon); !reflect.DeepEqual(obtido, esperado) {
 		t.Errorf("apple silicon: obteve %+v", obtido)
 	}
 }

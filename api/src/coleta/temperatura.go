@@ -43,10 +43,54 @@ var outrosSensores = []struct {
 }
 
 // temperaturas lê os sensores e devolve uma linha por componente
-func temperaturas() []Temperatura {
+func (c *Coletor) temperaturas() []Temperatura {
 	// Linux devolve a lista parcial junto com avisos de sensores ilegíveis
 	lista, _ := sensors.TemperaturesWithContext(context.Background())
-	return append(classificarTemperaturas(lista), gpusNvidia()...)
+	cpu, acpi := maiorTemperaturaCpu(lista)
+	if lhm := cpuLhm(sensoresLhm()); lhm > 0 {
+		cpu = lhm
+	} else if acpi && !c.acpiConfiavel(cpu) {
+		cpu = 0
+	}
+	return append(classificarTemperaturas(cpu, lista), gpusNvidia()...)
+}
+
+// A zona ACPI de muitas placas (ASUS etc.) devolve um valor fixo (~27,8 °C)
+// que não é a CPU: só confia nela depois de vê-la mudar
+func (c *Coletor) acpiConfiavel(valor float64) bool {
+	if c.acpiInicial == 0 {
+		c.acpiInicial = valor
+	}
+	c.acpiVariou = c.acpiVariou || valor != c.acpiInicial
+	return c.acpiVariou
+}
+
+// sensorLhm é uma linha da classe Sensor do WMI do LibreHardwareMonitor
+type sensorLhm struct {
+	Name       string
+	Identifier string
+	Value      float32
+}
+
+// cpuLhm escolhe a CPU entre os sensores do LibreHardwareMonitor: o pacote
+// (Intel) ou Tctl/Tdie (AMD); senão o núcleo mais quente
+func cpuLhm(lista []sensorLhm) float64 {
+	maior := 0.0
+	for _, sensor := range lista {
+		valor := float64(sensor.Value)
+		if !leituraValida(valor) || !(strings.HasPrefix(sensor.Identifier, "/intelcpu/") || strings.HasPrefix(sensor.Identifier, "/amdcpu/")) {
+			continue
+		}
+		// "Distance to TjMax" também é do tipo temperatura, mas é a folga, não a leitura
+		if strings.Contains(sensor.Name, "Distance") {
+			continue
+		}
+		if sensor.Name == "CPU Package" || strings.Contains(sensor.Name, "Tctl/Tdie") {
+			return valor
+		}
+		maior = max(maior, valor)
+	}
+	return maior
 }
 
 // fora disso é sensor sem leitura (-22 °C) ou valor de calibração
@@ -54,9 +98,10 @@ func leituraValida(celsius float64) bool {
 	return celsius > 5 && celsius < 125
 }
 
-func classificarTemperaturas(lista []sensors.TemperatureStat) []Temperatura {
+// classificarTemperaturas monta a lista; cpu já vem escolhida (0 = sem leitura)
+func classificarTemperaturas(cpu float64, lista []sensors.TemperatureStat) []Temperatura {
 	resultado := []Temperatura{}
-	if cpu := maiorTemperaturaCpu(lista); cpu > 0 {
+	if cpu > 0 {
 		resultado = append(resultado, Temperatura{Nome: "CPU", Tipo: "cpu", Valor: cpu})
 	}
 
@@ -120,9 +165,10 @@ func temperaturaCpu(lista []Temperatura) float64 {
 	return 0
 }
 
-// maiorTemperaturaCpu pega o sensor mais quente da família de CPU encontrada
-func maiorTemperaturaCpu(lista []sensors.TemperatureStat) float64 {
-	for _, familia := range sensoresCpu {
+// maiorTemperaturaCpu pega o sensor mais quente da família de CPU encontrada;
+// acpi indica que veio da zona térmica (última família), que pode ser fixa
+func maiorTemperaturaCpu(lista []sensors.TemperatureStat) (valor float64, acpi bool) {
+	for i, familia := range sensoresCpu {
 		maior := 0.0
 		for _, sensor := range lista {
 			// fora disso é sensor sem leitura (-22 °C) ou valor de calibração
@@ -137,8 +183,8 @@ func maiorTemperaturaCpu(lista []sensors.TemperatureStat) float64 {
 			}
 		}
 		if maior > 0 {
-			return maior
+			return maior, i == len(sensoresCpu)-1
 		}
 	}
-	return 0
+	return 0, false
 }

@@ -21,6 +21,9 @@ type Coletor struct {
 	rxAnterior uint64
 	txAnterior uint64
 	anterior   time.Time
+	// zona ACPI: primeira leitura e se já mudou (descarta valor fixo)
+	acpiInicial float64
+	acpiVariou  bool
 }
 
 // partições virtuais que só poluem a lista de discos
@@ -67,7 +70,7 @@ func (c *Coletor) Coletar(servidor string) (Amostra, error) {
 		return Amostra{}, err
 	}
 
-	listaTemperaturas := temperaturas()
+	listaTemperaturas := c.temperaturas()
 
 	amostra := Amostra{
 		Sistema: Sistema{
