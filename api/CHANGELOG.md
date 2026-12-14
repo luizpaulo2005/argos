@@ -1,5 +1,10 @@
 # @argos/api
 
+## 1.0.3
+### Patch Changes
+
+- 72e39a5: Parse LibreHardwareMonitor readings sent as localized text ("33,0 °C")
+
 ## 1.0.2
 ### Patch Changes
 
