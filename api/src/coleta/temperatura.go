@@ -78,9 +78,23 @@ type noLhm struct {
 	Text     string
 	SensorId string
 	Type     string
-	// RawValue: número sem formatação (Value vem como texto "39,0 °C")
-	RawValue float64
+	RawValue valorLhm
 	Children []noLhm
+}
+
+// valorLhm aceita número ou o texto formatado no idioma do Windows
+// ("33,0 °C"), como vem nas versões atuais; ilegível ou null vira 0
+type valorLhm float64
+
+func (v *valorLhm) UnmarshalJSON(dados []byte) error {
+	texto := strings.Trim(string(dados), `"`)
+	if campos := strings.Fields(texto); len(campos) > 0 {
+		texto = campos[0]
+	}
+	if numero, err := strconv.ParseFloat(strings.ReplaceAll(texto, ",", "."), 64); err == nil {
+		*v = valorLhm(numero)
+	}
+	return nil
 }
 
 // lerDataJsonLhm achata a árvore do data.json nos sensores de temperatura
@@ -93,7 +107,7 @@ func lerDataJsonLhm(dados []byte) []sensorLhm {
 	var visitar func(no noLhm)
 	visitar = func(no noLhm) {
 		if no.Type == "Temperature" {
-			lista = append(lista, sensorLhm{Name: no.Text, Identifier: no.SensorId, Value: no.RawValue})
+			lista = append(lista, sensorLhm{Name: no.Text, Identifier: no.SensorId, Value: float64(no.RawValue)})
 		}
 		for _, filho := range no.Children {
 			visitar(filho)

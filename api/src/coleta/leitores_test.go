@@ -260,7 +260,7 @@ func TestCpuLhm(t *testing.T) {
 		{"id":2,"Text":"Intel Core Ultra 7","HardwareId":"/intelcpu/0","Children":[
 			{"id":3,"Text":"Temperatures","Children":[
 				{"id":4,"Text":"Core #1","SensorId":"/intelcpu/0/temperature/0","Type":"Temperature","Value":"41,0 °C","RawValue":41.0,"Children":[]},
-				{"id":5,"Text":"CPU Package","SensorId":"/intelcpu/0/temperature/20","Type":"Temperature","Value":"39,0 °C","RawValue":39.0,"Children":[]},
+				{"id":5,"Text":"CPU Package","SensorId":"/intelcpu/0/temperature/20","Type":"Temperature","Value":"39,0 °C","RawValue":"39,0 °C","Children":[]},
 				{"id":6,"Text":"Core #2","SensorId":"/intelcpu/0/temperature/1","Type":"Temperature","Value":"-","RawValue":null,"Children":[]}]},
 			{"id":7,"Text":"Load","Children":[
 				{"id":8,"Text":"CPU Total","SensorId":"/intelcpu/0/load/0","Type":"Load","Value":"12,0 %","RawValue":12.0,"Children":[]}]}]}]}]}`
