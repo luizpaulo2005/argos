@@ -1,5 +1,11 @@
 # @argos/web
 
+## 1.0.2
+### Patch Changes
+
+- Updated dependencies [86dbc9e]
+  - @argos/api@1.0.1
+
 ## 1.0.1
 ### Patch Changes
 

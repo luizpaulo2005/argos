@@ -1,5 +1,10 @@
 # @argos/api
 
+## 1.0.1
+### Patch Changes
+
+- 86dbc9e: Read real CPU temperature on Windows from LibreHardwareMonitor and drop stuck ACPI thermal zone values
+
 ## 1.0.0
 ### Major Changes
 
