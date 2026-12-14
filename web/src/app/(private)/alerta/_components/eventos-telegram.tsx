@@ -62,8 +62,7 @@ const EventosTelegram = () => {
                   updateRegra.mutate({
                     tipo: regra.tipo as TipoEvento,
                     ativo: marcado === true,
-                  })
-                }
+                  })}
               />
               <div>
                 <Label htmlFor={id}>

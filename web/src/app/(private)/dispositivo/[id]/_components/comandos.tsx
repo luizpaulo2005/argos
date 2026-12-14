@@ -140,8 +140,8 @@ const Comandos = ({ dispositivo }: ComandosProps) => {
               {confirmar && confirmacoes[confirmar].titulo}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {dispositivo.nome} recebe o comando em até 30 segundos e mostra
-              um aviso na tela; a ação acontece 1 minuto depois. Quem estiver
+              {dispositivo.nome} recebe o comando em até 30 segundos e mostra um
+              aviso na tela; a ação acontece 1 minuto depois. Quem estiver
               usando perde o que não salvou.
             </AlertDialogDescription>
           </AlertDialogHeader>

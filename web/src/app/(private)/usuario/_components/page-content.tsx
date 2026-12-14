@@ -91,8 +91,7 @@ const PageContent = () => {
                 <Select
                   value={usuario.role ?? 'leitor'}
                   onValueChange={(papel) =>
-                    setRole.mutate({ userId: usuario.id, role: papel as Papel })
-                  }
+                    setRole.mutate({ userId: usuario.id, role: papel as Papel })}
                   disabled={setRole.isPending}
                 >
                   <SelectTrigger className="w-full">

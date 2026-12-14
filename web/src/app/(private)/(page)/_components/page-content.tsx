@@ -59,9 +59,7 @@ const PageContent = () => {
 
   const online = dispositivos.filter((dispositivo) => dispositivo.online)
   const offline = dispositivos.filter((dispositivo) => !dispositivo.online)
-  const maiorCpu = [...online]
-    .sort((a, b) => b.cpuUso - a.cpuUso)
-    .slice(0, 5)
+  const maiorCpu = [...online].sort((a, b) => b.cpuUso - a.cpuUso).slice(0, 5)
 
   return (
     <main className="p-6">
@@ -91,7 +89,9 @@ const PageContent = () => {
         <Card>
           <CardHeader>
             <CardTitle>Maior uso de CPU</CardTitle>
-            <CardDescription>Dispositivos online, última coleta</CardDescription>
+            <CardDescription>
+              Dispositivos online, última coleta
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {maiorCpu.length === 0 && (
@@ -121,7 +121,9 @@ const PageContent = () => {
         <Card>
           <CardHeader>
             <CardTitle>Offline</CardTitle>
-            <CardDescription>Sem contato há mais de 90 segundos</CardDescription>
+            <CardDescription>
+              Sem contato há mais de 90 segundos
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {offline.length === 0 && (

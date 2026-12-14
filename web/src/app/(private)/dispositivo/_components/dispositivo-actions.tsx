@@ -71,8 +71,7 @@ const DispositivoActions = ({
                 setPessoal.mutate({
                   id: dispositivo.id,
                   pessoal: !dispositivo.pessoal,
-                })
-              }
+                })}
             >
               {dispositivo.pessoal ? (
                 <Building2 className="mr-2 size-4" />

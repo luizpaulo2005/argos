@@ -38,13 +38,13 @@ const PageContent = () => {
   const handleVerificar = async ({ codigo, confiar }: CodigoFormData) => {
     const { error } = backup
       ? await authClient.twoFactor.verifyBackupCode({
-          code: codigo,
-          trustDevice: confiar,
-        })
+        code: codigo,
+        trustDevice: confiar,
+      })
       : await authClient.twoFactor.verifyTotp({
-          code: codigo,
-          trustDevice: confiar,
-        })
+        code: codigo,
+        trustDevice: confiar,
+      })
 
     if (error) {
       toast.error('Código inválido ou expirado. Tente novamente.')

@@ -53,7 +53,10 @@ const GraficoMetrica = ({
   dominio,
 }: GraficoMetricaProps) => {
   const config: ChartConfig = Object.fromEntries(
-    series.map((serie) => [serie.chave, { label: serie.rotulo, color: serie.cor }]),
+    series.map((serie) => [
+      serie.chave,
+      { label: serie.rotulo, color: serie.cor },
+    ]),
   )
 
   // períodos de dias mostram a data no eixo; até 24h só a hora

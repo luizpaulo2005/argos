@@ -16,7 +16,11 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { type RegraAlerta, type TipoRegra, useAlertas } from '@/hooks/use-alertas'
+import {
+  type RegraAlerta,
+  type TipoRegra,
+  useAlertas,
+} from '@/hooks/use-alertas'
 import { usePermissao } from '@/hooks/use-permissao'
 
 const regraSchema = z.object({
@@ -89,7 +93,11 @@ const RegraForm = ({ regra }: { regra: RegraAlerta }) => {
     register,
   } = useForm<RegraFormData>({
     resolver: zodResolver(regraSchema),
-    values: { limite: regra.limite, minutos: regra.minutos, ativo: regra.ativo },
+    values: {
+      limite: regra.limite,
+      minutos: regra.minutos,
+      ativo: regra.ativo,
+    },
   })
 
   // o erro já vira toast no hook; ao salvar, a lista recarrega e o `values`

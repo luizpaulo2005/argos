@@ -51,7 +51,8 @@ const PageContent = () => {
           type="single"
           variant="outline"
           value={somenteAtivos ? 'ativos' : 'todos'}
-          onValueChange={(valor) => valor && setSomenteAtivos(valor === 'ativos')}
+          onValueChange={(valor) =>
+            valor && setSomenteAtivos(valor === 'ativos')}
         >
           <ToggleGroupItem value="ativos" className="px-3">
             Ativos

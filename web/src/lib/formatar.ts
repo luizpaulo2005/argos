@@ -36,8 +36,12 @@ const formatarTempoRelativo = (data: string) => {
   const absoluto = Math.abs(segundos)
 
   if (absoluto < 60) return relativo.format(segundos, 'second')
-  if (absoluto < 3600) return relativo.format(Math.round(segundos / 60), 'minute')
-  if (absoluto < 86400) return relativo.format(Math.round(segundos / 3600), 'hour')
+  if (absoluto < 3600) {
+    return relativo.format(Math.round(segundos / 60), 'minute')
+  }
+  if (absoluto < 86400) {
+    return relativo.format(Math.round(segundos / 3600), 'hour')
+  }
   return relativo.format(Math.round(segundos / 86400), 'day')
 }
 

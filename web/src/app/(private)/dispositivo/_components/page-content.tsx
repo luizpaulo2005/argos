@@ -28,9 +28,9 @@ const PageContent = () => {
   const [dispositivoToRename, setDispositivoToRename] =
     useState<Dispositivo | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [dispositivoToDelete, setDispositivoToDelete] = useState<
-    string | null
-  >(null)
+  const [dispositivoToDelete, setDispositivoToDelete] = useState<string | null>(
+    null,
+  )
 
   const { ehAdmin } = usePermissao()
   const {
@@ -109,7 +109,10 @@ const PageContent = () => {
         )}
       </DataTable>
 
-      <InstalarAgenteDialog open={instalarOpen} onOpenChange={setInstalarOpen} />
+      <InstalarAgenteDialog
+        open={instalarOpen}
+        onOpenChange={setInstalarOpen}
+      />
 
       <RenomearDispositivoDialog
         dispositivo={dispositivoToRename}

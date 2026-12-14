@@ -89,7 +89,9 @@ const PageContent = () => {
   const handleCodigo = async ({ codigo }: CodigoFormData) => {
     const { error } = await authClient.twoFactor.verifyTotp({ code: codigo })
     if (error) {
-      toast.error('Código inválido. Confira o horário do celular e tente de novo.')
+      toast.error(
+        'Código inválido. Confira o horário do celular e tente de novo.',
+      )
       return
     }
     toast.success('Verificação em duas etapas ligada!')
@@ -140,9 +142,7 @@ const PageContent = () => {
             >
               <div className="flex-1 space-y-2">
                 <Label htmlFor="senha">
-                  {doisFatores
-                    ? 'Senha para desligar'
-                    : 'Senha para ligar'}
+                  {doisFatores ? 'Senha para desligar' : 'Senha para ligar'}
                 </Label>
                 <Input
                   id="senha"

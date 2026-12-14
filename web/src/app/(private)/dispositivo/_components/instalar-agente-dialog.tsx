@@ -79,10 +79,8 @@ const InstalarAgenteDialog = ({
   const hostPadrao = data ? new URL(data.servidor).hostname : ''
   const hostNavegador =
     typeof window === 'undefined' ? '' : window.location.hostname
-  const valor =
-    endereco ?? (hostNavegador !== hostPadrao ? hostNavegador : '')
-  const usarOutro =
-    !!data && enderecoValido.test(valor) && valor !== hostPadrao
+  const valor = endereco ?? (hostNavegador !== hostPadrao ? hostNavegador : '')
+  const usarOutro = !!data && enderecoValido.test(valor) && valor !== hostPadrao
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -92,8 +90,8 @@ const InstalarAgenteDialog = ({
           <DialogDescription>
             Execute o comando no dispositivo como administrador. Ele baixa o
             agente da api, se cadastra sozinho e aparece na lista em até 30
-            segundos. Depois disso, o agente se atualiza sozinho. O comando
-            vale por 1 hora; depois, abra esta janela de novo.
+            segundos. Depois disso, o agente se atualiza sozinho. O comando vale
+            por 1 hora; depois, abra esta janela de novo.
           </DialogDescription>
         </DialogHeader>
 
