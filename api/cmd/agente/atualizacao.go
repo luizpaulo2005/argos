@@ -22,7 +22,7 @@ var clienteDownload = &http.Client{Timeout: 5 * time.Minute}
 
 // atualizar baixa o binário da api quando ele é diferente do que está rodando e
 // troca o executável. Se houver versão nova, o processo reinicia e não retorna.
-// ponytail: confia no HTTPS da api; assinar os binários (ed25519) se a api puder ser comprometida
+// Não confia só no HTTPS da api: confere também a assinatura ed25519 do binário.
 // Só aceita binário assinado pela chave do cmd/assinar (assinatura.go): api
 // invadida ou rede interceptada não instalam nada
 func atualizar(servidor string) error {
