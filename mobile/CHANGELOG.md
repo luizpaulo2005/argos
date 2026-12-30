@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.3.0
+### Minor Changes
+
+- Lista de dispositivos com busca por nome, IP ou sistema e situação de cada um
+
 ## 0.2.0
 ### Minor Changes
 

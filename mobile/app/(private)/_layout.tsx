@@ -10,6 +10,10 @@ const PrivateLayout = () => {
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
         <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="dispositivo/index">
+        <NativeTabs.Trigger.Icon sf="desktopcomputer" md="computer" />
+        <NativeTabs.Trigger.Label>Dispositivos</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   )
 }
