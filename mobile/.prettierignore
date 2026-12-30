@@ -1,0 +1,23 @@
+# Directories
+node_modules
+dist
+web-build
+.expo
+ios
+android
+coverage
+
+# Lock files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Non-JS/TS file types
+**/*.yaml
+**/*.yml
+**/*.md
+**/*.mdx
+**/*.css
+**/*.html
+**/*.env
+**/*.env.*

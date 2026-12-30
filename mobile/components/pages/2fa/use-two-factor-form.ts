@@ -1,0 +1,60 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+
+import { authClient } from '@/auth'
+import { mensagemErroLogin } from '@/lib/erro-login'
+
+const twoFactorSchema = z.object({
+  codigo: z.string().trim().min(1, { error: 'Código é obrigatório' }),
+  confiar: z.boolean(),
+})
+
+type TwoFactorFormData = z.infer<typeof twoFactorSchema>
+
+const useTwoFactorForm = () => {
+  // código do app autenticador (6 dígitos) ou um dos códigos de backup
+  const [backup, setBackup] = useState(false)
+  const form = useForm<TwoFactorFormData>({
+    resolver: zodResolver(twoFactorSchema),
+    defaultValues: { codigo: '', confiar: false },
+  })
+
+  const verificar = async ({ codigo, confiar }: TwoFactorFormData) => {
+    const dados = { code: codigo, trustDevice: confiar }
+    const { error } = backup
+      ? await authClient.twoFactor.verifyBackupCode(dados)
+      : await authClient.twoFactor.verifyTotp(dados)
+    return error
+  }
+
+  // deu certo: a sessão muda e o layout troca de tela
+  const handleVerificar = async (dados: TwoFactorFormData) => {
+    const error = await verificar(dados).catch(() => ({ status: 0 }))
+
+    if (error) {
+      form.setError('root', {
+        message: mensagemErroLogin(
+          error.status,
+          'Código inválido ou expirado.',
+        ),
+      })
+    }
+  }
+
+  const alternarBackup = () => {
+    setBackup(!backup)
+    form.resetField('codigo')
+    form.clearErrors()
+  }
+
+  return {
+    ...form,
+    backup,
+    alternarBackup,
+    onSubmit: form.handleSubmit(handleVerificar),
+  }
+}
+
+export { useTwoFactorForm }
