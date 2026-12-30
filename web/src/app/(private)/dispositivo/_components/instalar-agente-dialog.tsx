@@ -84,7 +84,7 @@ const InstalarAgenteDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Adicionar dispositivo</DialogTitle>
           <DialogDescription>
@@ -98,7 +98,7 @@ const InstalarAgenteDialog = ({
         {isLoading && <Loader2 className="mx-auto size-6 animate-spin" />}
 
         {data && (
-          <div className="space-y-4">
+          <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1">
             <Comando titulo="Linux e macOS" comando={data.linux} />
             <Comando
               titulo="Windows (PowerShell como administrador)"

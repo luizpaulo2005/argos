@@ -1,5 +1,10 @@
 # @argos/web
 
+## 1.1.1
+### Patch Changes
+
+- Dialogs não passam mais da altura da página: limite de 85vh, com título e botões fixos e só o conteúdo rolando
+
 ## 1.1.0
 ### Minor Changes
 

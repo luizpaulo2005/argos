@@ -59,8 +59,11 @@ const RenomearDispositivoDialog = ({
 
   return (
     <Dialog open={!!dispositivo} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={handleSubmit(handleRename)} className="space-y-4">
+      <DialogContent className="flex max-h-[85vh] flex-col">
+        <form
+          onSubmit={handleSubmit(handleRename)}
+          className="flex min-h-0 flex-1 flex-col gap-4"
+        >
           <DialogHeader>
             <DialogTitle>Renomear dispositivo</DialogTitle>
             <DialogDescription>
@@ -69,7 +72,7 @@ const RenomearDispositivoDialog = ({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2">
+          <div className="-mx-1 min-h-0 flex-1 space-y-2 overflow-y-auto px-1">
             <Label htmlFor="nome">Nome</Label>
             <Input
               id="nome"
