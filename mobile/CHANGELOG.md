@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.4.0
+### Minor Changes
+
+- Tela Configurações: dados da conta, tema claro, escuro ou do sistema e sair
+
 ## 0.3.0
 ### Minor Changes
 
