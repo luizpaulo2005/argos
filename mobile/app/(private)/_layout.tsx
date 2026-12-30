@@ -1,0 +1,17 @@
+import { useTheme } from 'expo-router'
+import { NativeTabs } from 'expo-router/native-tabs'
+
+const PrivateLayout = () => {
+  const { colors } = useTheme()
+
+  return (
+    <NativeTabs tintColor={colors.primary} minimizeBehavior="onScrollDown">
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+        <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  )
+}
+
+export default PrivateLayout
