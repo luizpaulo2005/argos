@@ -1,4 +1,5 @@
 import {
+  Button,
   ContentUnavailableView,
   HStack,
   Image,
@@ -11,13 +12,17 @@ import {
   VStack,
 } from '@expo/ui/swift-ui'
 import {
+  accessibilityHidden,
   accessibilityLabel,
   autocorrectionDisabled,
+  buttonStyle,
+  contentShape,
   font,
   foregroundStyle,
   monospacedDigit,
   padding,
   refreshable,
+  shapes,
   submitLabel,
 } from '@expo/ui/swift-ui/modifiers'
 
@@ -25,6 +30,7 @@ import { SwiftUIHost } from '@/components/swift-ui-host'
 import type { Dispositivo } from '@/hooks/use-dispositivos'
 
 import {
+  abrirDispositivo,
   descreverDispositivo,
   situacaoDispositivo,
   useListaDispositivo,
@@ -36,26 +42,37 @@ const secundario = foregroundStyle({
 })
 
 const DispositivoRow = ({ dispositivo }: { dispositivo: Dispositivo }) => (
-  <HStack spacing={12} modifiers={[padding({ vertical: 4 })]}>
-    <Image
-      systemName={dispositivo.online ? 'checkmark.circle.fill' : 'wifi.slash'}
-      size={20}
-      color={dispositivo.online ? 'green' : 'gray'}
-      modifiers={[
-        accessibilityLabel(dispositivo.online ? 'Online' : 'Offline'),
-      ]}
-    />
-    <VStack alignment="leading">
-      <Text modifiers={[font({ weight: 'semibold' })]}>{dispositivo.nome}</Text>
-      <Text modifiers={[font({ size: 13 }), secundario]}>
-        {descreverDispositivo(dispositivo)}
+  <Button
+    onPress={() => abrirDispositivo(dispositivo)}
+    modifiers={[buttonStyle('plain')]}
+  >
+    <HStack spacing={12} modifiers={[padding({ vertical: 4 }), contentShape(shapes.rectangle())]}>
+      <Image
+        systemName={dispositivo.online ? 'checkmark.circle.fill' : 'wifi.slash'}
+        size={20}
+        color={dispositivo.online ? 'green' : 'gray'}
+        modifiers={[
+          accessibilityLabel(dispositivo.online ? 'Online' : 'Offline'),
+        ]}
+      />
+      <VStack alignment="leading">
+        <Text modifiers={[font({ weight: 'semibold' })]}>{dispositivo.nome}</Text>
+        <Text modifiers={[font({ size: 13 }), secundario]}>
+          {descreverDispositivo(dispositivo)}
+        </Text>
+      </VStack>
+      <Spacer />
+      <Text modifiers={[font({ size: 15 }), secundario, monospacedDigit()]}>
+        {situacaoDispositivo(dispositivo)}
       </Text>
-    </VStack>
-    <Spacer />
-    <Text modifiers={[font({ size: 15 }), secundario, monospacedDigit()]}>
-      {situacaoDispositivo(dispositivo)}
-    </Text>
-  </HStack>
+      <Image
+        systemName="chevron.right"
+        size={13}
+        color="gray"
+        modifiers={[accessibilityHidden(true)]}
+      />
+    </HStack>
+  </Button>
 )
 
 const DispositivoScreen = () => {

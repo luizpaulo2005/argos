@@ -14,4 +14,38 @@ const formatarTempoRelativo = (data: string) => {
   return dias === 1 ? 'há 1 dia' : `há ${dias} dias`
 }
 
-export { formatarPorcentagem, formatarTempoRelativo }
+const unidadesBytes = ['B', 'KB', 'MB', 'GB', 'TB']
+
+const formatarBytes = (bytes: number) => {
+  let valor = bytes
+  let unidade = 0
+
+  while (valor >= 1024 && unidade < unidadesBytes.length - 1) {
+    valor /= 1024
+    unidade++
+  }
+
+  return `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${unidadesBytes[unidade]}`
+}
+
+// nulo/0 = máquina sem sensor ou agente anterior à 0.7.0
+const formatarTemperatura = (celsius?: number | null) =>
+  celsius ? `${Math.round(celsius)} °C` : '—'
+
+const formatarDuracao = (segundos: number) => {
+  const dias = Math.floor(segundos / 86400)
+  const horas = Math.floor((segundos % 86400) / 3600)
+  const minutos = Math.floor((segundos % 3600) / 60)
+
+  if (dias) return `${dias}d ${horas}h`
+  if (horas) return `${horas}h ${minutos}min`
+  return `${minutos}min`
+}
+
+export {
+  formatarBytes,
+  formatarDuracao,
+  formatarPorcentagem,
+  formatarTemperatura,
+  formatarTempoRelativo,
+}

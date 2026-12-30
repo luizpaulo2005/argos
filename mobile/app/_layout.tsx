@@ -57,6 +57,18 @@ const RootLayoutNav = () => {
       >
         <Stack.Protected guard={isAuthed}>
           <Stack.Screen name="(private)" />
+          {/* fora do grupo (private): abre por cima da barra de abas e volta
+          para a aba de origem; o cabeçalho nativo cuida do safe area */}
+          <Stack.Screen
+            name="dispositivo/[id]"
+            options={{
+              title: 'Dispositivo',
+              headerShown: true,
+              contentStyle: { paddingTop: 0 },
+              // sem isso o iOS mostra "(private)" ao lado da seta
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isAuthed}>
           <Stack.Screen name="(public)" />

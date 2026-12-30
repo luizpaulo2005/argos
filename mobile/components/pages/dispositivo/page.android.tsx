@@ -18,6 +18,7 @@ import {
 } from '@expo/ui/jetpack-compose'
 import {
   background,
+  clickable,
   clip,
   fillMaxSize,
   fillMaxWidth,
@@ -35,6 +36,7 @@ import type { Dispositivo } from '@/hooks/use-dispositivos'
 import { cantos } from '@/lib/cantos'
 
 import {
+  abrirDispositivo,
   descreverDispositivo,
   situacaoDispositivo,
   useListaDispositivo,
@@ -48,7 +50,7 @@ const DispositivoItem = ({ dispositivo }: { dispositivo: Dispositivo }) => {
     <Surface
       color={colors.surfaceContainer}
       shape={cantos(12)}
-      modifiers={[fillMaxWidth()]}
+      modifiers={[fillMaxWidth(), clickable(() => abrirDispositivo(dispositivo))]}
     >
       <Row
         modifiers={[fillMaxWidth(), paddingAll(16)]}

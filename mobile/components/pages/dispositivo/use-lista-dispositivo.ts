@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { useState } from 'react'
 
 import {
@@ -17,6 +18,9 @@ const situacaoDispositivo = (dispositivo: Dispositivo) =>
     ? `CPU ${formatarPorcentagem(dispositivo.cpuUso)}`
     : formatarTempoRelativo(dispositivo.ultimoContato)
 
+const abrirDispositivo = ({ id }: Dispositivo) =>
+  router.push({ pathname: '/dispositivo/[id]', params: { id } })
+
 const useListaDispositivo = () => {
   const [busca, setBusca] = useState('')
   const { data = [], error, isLoading, refetch } = useDispositivos()
@@ -34,4 +38,9 @@ const useListaDispositivo = () => {
   }
 }
 
-export { descreverDispositivo, situacaoDispositivo, useListaDispositivo }
+export {
+  abrirDispositivo,
+  descreverDispositivo,
+  situacaoDispositivo,
+  useListaDispositivo,
+}

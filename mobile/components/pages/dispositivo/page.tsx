@@ -3,6 +3,7 @@ import { List, ListItem, Text, TextInput } from '@expo/ui'
 import { UniversalHost } from '@/components/universal-host'
 
 import {
+  abrirDispositivo,
   descreverDispositivo,
   situacaoDispositivo,
   useListaDispositivo,
@@ -26,6 +27,7 @@ const DispositivoScreen = () => {
         {data.map((dispositivo) => (
           <ListItem
             key={dispositivo.id}
+            onPress={() => abrirDispositivo(dispositivo)}
             supportingText={`${descreverDispositivo(dispositivo)} · ${situacaoDispositivo(dispositivo)}`}
           >
             {dispositivo.nome}

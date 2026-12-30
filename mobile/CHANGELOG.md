@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.5.0
+### Minor Changes
+
+- Detalhe do dispositivo: resumo, gráficos por período, discos, temperaturas, bateria e hardware
+
 ## 0.4.0
 ### Minor Changes
 
