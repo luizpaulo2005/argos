@@ -1,3 +1,4 @@
+import { expo } from '@better-auth/expo'
 import { betterAuth } from 'better-auth'
 import {
   APIError,
@@ -76,6 +77,8 @@ const auth = betterAuth({
     // cargos: admin e leitor (auth/permissoes.ts). O primeiro cadastro vira admin
     // por um gatilho no banco (migration 00012)
     admin({ ac, roles, defaultRole: 'leitor', adminRoles: ['admin'] }),
+    // app mobile: não manda Origin; o plugin usa o expo-origin (argos://)
+    expo(),
   ],
   hooks: { before: protegerUltimoAdmin },
   // 24h sem uso derruba a sessão (o painel desliga máquinas); renovada a
@@ -86,7 +89,7 @@ const auth = betterAuth({
   },
   // allowedHosts sem protocolo só confia em https://; origens http (VPN)
   // precisam vir explícitas
-  trustedOrigins: env.NEXT_PUBLIC_ALLOWED_ORIGINS,
+  trustedOrigins: [...env.NEXT_PUBLIC_ALLOWED_ORIGINS, 'argos://'],
   advanced: {
     // a api em Go procura o cookie com e sem o prefixo __Secure-
     useSecureCookies: envServer.BETTER_AUTH_URL?.startsWith('https://'),

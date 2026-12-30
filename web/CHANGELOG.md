@@ -1,5 +1,10 @@
 # @argos/web
 
+## 1.1.0
+### Minor Changes
+
+- Login pelo app mobile: o Better Auth aceita sessões vindas do app (plugin expo e origem argos://)
+
 ## 1.0.4
 ### Patch Changes
 
