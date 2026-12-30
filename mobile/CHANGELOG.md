@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.6.0
+### Minor Changes
+
+- Comandos no detalhe do dispositivo, só para administradores: atualizar e reiniciar o agente, e reiniciar ou desligar o dispositivo com confirmação
+
 ## 0.5.0
 ### Minor Changes
 

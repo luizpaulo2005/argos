@@ -23,6 +23,7 @@ import { ComposeHost } from '@/components/compose-host'
 import { GraficoMetrica } from '@/components/grafico-metrica'
 import { SectionCard } from '@/components/section-card'
 
+import { Comandos } from './comandos.android'
 import {
   descreverBateria,
   descreverHardware,
@@ -144,6 +145,8 @@ const DispositivoDetalheScreen = () => {
                 <LinhaInfo key={linha.label} {...linha} />
               ))}
             </SectionCard>
+
+            <Comandos dispositivo={dispositivo} />
 
             <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
               {periodos.map((item) => (

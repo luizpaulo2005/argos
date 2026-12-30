@@ -26,6 +26,7 @@ import { GraficoMetrica } from '@/components/grafico-metrica'
 import { SwiftUIHost } from '@/components/swift-ui-host'
 import type { Periodo } from '@/hooks/use-dispositivos'
 
+import { Comandos } from './comandos.ios'
 import {
   descreverBateria,
   descreverHardware,
@@ -108,6 +109,8 @@ const DispositivoDetalheScreen = () => {
               <LinhaInfo key={linha.label} {...linha} />
             ))}
           </Section>
+
+          <Comandos dispositivo={dispositivo} />
 
           <Section title="Histórico">
             <Picker
