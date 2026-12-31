@@ -2,7 +2,7 @@
   "expo": {
     "name": "Argos",
     "slug": "argos",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "argos",

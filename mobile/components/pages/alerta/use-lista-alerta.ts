@@ -43,6 +43,8 @@ const situacaoAlerta = ({ iniciadoEm, resolvidoEm }: Alerta) => {
 const abrirAlerta = ({ dispositivoId }: Alerta) =>
   router.push({ pathname: '/dispositivo/[id]', params: { id: dispositivoId } })
 
+const abrirRegras = () => router.push('/regras-alerta')
+
 const useListaAlerta = () => {
   const [filtro, setFiltro] = useState<Filtro>('ativos')
   const {
@@ -71,6 +73,7 @@ const useListaAlerta = () => {
 
 export {
   abrirAlerta,
+  abrirRegras,
   descreverAlerta,
   type Filtro,
   filtros,

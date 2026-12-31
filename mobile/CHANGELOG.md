@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.8.0
+### Minor Changes
+
+- Tela Regras e avisos: limites, tempo e ativação de cada alerta e escolha dos eventos avisados no Telegram; só administradores alteram
+
 ## 0.7.0
 ### Minor Changes
 

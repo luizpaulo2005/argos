@@ -3,6 +3,7 @@ import Aviso from '@expo/material-symbols/warning.xml'
 import {
   Box,
   Column,
+  FilledTonalButton,
   Icon,
   LazyColumn,
   LoadingIndicator,
@@ -33,6 +34,7 @@ import { cantos } from '@/lib/cantos'
 
 import {
   abrirAlerta,
+  abrirRegras,
   descreverAlerta,
   filtros,
   situacaoAlerta,
@@ -128,6 +130,12 @@ const AlertaScreen = () => {
                 </SegmentedButton>
               ))}
             </SingleChoiceSegmentedButtonRow>
+            <FilledTonalButton
+              onClick={abrirRegras}
+              modifiers={[fillMaxWidth()]}
+            >
+              <Text>Regras e avisos</Text>
+            </FilledTonalButton>
 
             {isLoading && (
               <Box contentAlignment="center" modifiers={[fillMaxWidth()]}>

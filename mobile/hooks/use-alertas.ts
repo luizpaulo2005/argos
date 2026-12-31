@@ -1,8 +1,18 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import type { operations } from '@argos/api/types'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { api, type Resposta } from '@/lib/api'
 
 type Alerta = Resposta<'obter-alertas'>[number]
+type RegraAlerta = Resposta<'obter-regras-alerta'>[number]
+type TipoRegra =
+  operations['atualizar-regra-alerta']['parameters']['path']['tipo']
+type DadosRegra = Pick<RegraAlerta, 'limite' | 'minutos' | 'ativo'>
 
 // a api avalia os alertas a cada 30s
 const INTERVALO_AVALIACAO = 30_000
@@ -17,4 +27,30 @@ const useAlertas = (somenteAtivos: boolean) =>
     placeholderData: keepPreviousData,
   })
 
-export { type Alerta, useAlertas }
+const useRegrasAlerta = () =>
+  useQuery({
+    queryKey: ['regras-alerta'],
+    queryFn: () => api.get('alerta/regra').json<RegraAlerta[]>(),
+  })
+
+const useAtualizarRegraAlerta = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation<void, Error, { tipo: TipoRegra; dados: DadosRegra }>({
+    mutationFn: async ({ tipo, dados }) => {
+      await api.put(`alerta/regra/${tipo}`, { json: dados })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['regras-alerta'] })
+    },
+  })
+}
+
+export {
+  type Alerta,
+  type RegraAlerta,
+  type TipoRegra,
+  useAlertas,
+  useAtualizarRegraAlerta,
+  useRegrasAlerta,
+}

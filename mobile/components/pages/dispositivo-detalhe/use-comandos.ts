@@ -2,8 +2,8 @@ import type { operations } from '@argos/api/types'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { authClient } from '@/auth'
 import type { DetalheDispositivo } from '@/hooks/use-dispositivos'
+import { usePermissao } from '@/hooks/use-permissao'
 import { api } from '@/lib/api'
 
 type TipoComando =
@@ -59,7 +59,7 @@ const versaoAtende = (versao: string, minima: string) => {
 }
 
 const useComandos = (dispositivo: DetalheDispositivo) => {
-  const { data: sessao } = authClient.useSession()
+  const { ehAdmin } = usePermissao()
   const [confirmando, setConfirmando] = useState<Comando | null>(null)
   const envio = useMutation<void, Error, Comando>({
     mutationFn: async ({ tipo }) => {
@@ -86,7 +86,7 @@ const useComandos = (dispositivo: DetalheDispositivo) => {
 
   return {
     // a api barra pelo mesmo papel; isto só esconde o que não dá para usar
-    ehAdmin: sessao?.user.role === 'admin',
+    ehAdmin,
     comandos: disponiveis,
     desabilitado: !dispositivo.online || envio.isPending,
     aviso,

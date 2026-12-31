@@ -4,6 +4,7 @@ import { UniversalHost } from '@/components/universal-host'
 
 import {
   abrirAlerta,
+  abrirRegras,
   descreverAlerta,
   filtros,
   situacaoAlerta,
@@ -25,6 +26,7 @@ const AlertaScreen = () => {
             onPress={() => setFiltro(valor)}
           />
         ))}
+        <ListItem onPress={abrirRegras}>Regras e avisos</ListItem>
         {isLoading && <Text style={{ padding: 16 }}>Carregando…</Text>}
         {!isLoading && data.length === 0 && (
           <Text style={{ padding: 16 }}>{mensagemVazio}</Text>

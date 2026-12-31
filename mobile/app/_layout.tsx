@@ -69,6 +69,15 @@ const RootLayoutNav = () => {
               headerBackButtonDisplayMode: 'minimal',
             }}
           />
+          <Stack.Screen
+            name="regras-alerta"
+            options={{
+              title: 'Regras e avisos',
+              headerShown: true,
+              contentStyle: { paddingTop: 0 },
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!isAuthed}>
           <Stack.Screen name="(public)" />

@@ -30,6 +30,7 @@ import type { Alerta } from '@/hooks/use-alertas'
 
 import {
   abrirAlerta,
+  abrirRegras,
   descreverAlerta,
   type Filtro,
   filtros,
@@ -103,6 +104,11 @@ const AlertaScreen = () => {
               </Text>
             ))}
           </Picker>
+          <Button
+            label="Regras e avisos"
+            systemImage="slider.horizontal.3"
+            onPress={abrirRegras}
+          />
         </Section>
 
         <Section title="Alertas">
