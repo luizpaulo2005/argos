@@ -43,8 +43,7 @@ const RootLayoutNav = () => {
 
   // offline o useSession devolve a sessão guardada no SecureStore: só vale se
   // ainda estiver no prazo
-  const isAuthed =
-    !!session && new Date(session.session.expiresAt) > new Date()
+  const isAuthed = !!session && new Date(session.session.expiresAt) > new Date()
 
   // Android: mesmo destaque do BarraTitulo das abas, sem sombra; o iOS fica com
   // o cabeçalho do sistema

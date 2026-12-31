@@ -7,7 +7,10 @@ import { authClient } from '@/auth'
 import { mensagemErroLogin, SEM_CONEXAO } from '@/lib/erro-login'
 
 const signInSchema = z.object({
-  email: z.string().trim().pipe(z.email({ error: 'E-mail inválido' })),
+  email: z
+    .string()
+    .trim()
+    .pipe(z.email({ error: 'E-mail inválido' })),
   senha: z.string().min(8, { error: 'Senha deve ter no mínimo 8 caracteres' }),
 })
 

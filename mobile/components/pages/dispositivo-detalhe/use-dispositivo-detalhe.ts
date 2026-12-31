@@ -137,7 +137,8 @@ const descreverHardware = (dispositivo: DetalheDispositivo): Grupo[] => {
         linhas: [
           {
             label: 'Inventário',
-            value: 'O agente ainda não enviou. Precisa da versão 0.2.0 ou mais nova.',
+            value:
+              'O agente ainda não enviou. Precisa da versão 0.2.0 ou mais nova.',
           },
         ],
       },

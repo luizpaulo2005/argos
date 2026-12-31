@@ -50,7 +50,10 @@ const DispositivoItem = ({ dispositivo }: { dispositivo: Dispositivo }) => {
     <Surface
       color={colors.surfaceContainer}
       shape={cantos(24)}
-      modifiers={[fillMaxWidth(), clickable(() => abrirDispositivo(dispositivo))]}
+      modifiers={[
+        fillMaxWidth(),
+        clickable(() => abrirDispositivo(dispositivo)),
+      ]}
     >
       <Row
         modifiers={[fillMaxWidth(), paddingAll(16)]}

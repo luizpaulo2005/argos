@@ -46,7 +46,10 @@ const DispositivoRow = ({ dispositivo }: { dispositivo: Dispositivo }) => (
     onPress={() => abrirDispositivo(dispositivo)}
     modifiers={[buttonStyle('plain')]}
   >
-    <HStack spacing={12} modifiers={[padding({ vertical: 4 }), contentShape(shapes.rectangle())]}>
+    <HStack
+      spacing={12}
+      modifiers={[padding({ vertical: 4 }), contentShape(shapes.rectangle())]}
+    >
       <Image
         systemName={dispositivo.online ? 'checkmark.circle.fill' : 'wifi.slash'}
         size={20}
@@ -56,7 +59,9 @@ const DispositivoRow = ({ dispositivo }: { dispositivo: Dispositivo }) => (
         ]}
       />
       <VStack alignment="leading">
-        <Text modifiers={[font({ weight: 'semibold' })]}>{dispositivo.nome}</Text>
+        <Text modifiers={[font({ weight: 'semibold' })]}>
+          {dispositivo.nome}
+        </Text>
         <Text modifiers={[font({ size: 13 }), secundario]}>
           {descreverDispositivo(dispositivo)}
         </Text>

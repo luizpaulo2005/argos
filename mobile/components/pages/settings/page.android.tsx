@@ -117,10 +117,7 @@ const GrupoItens = ({ itens }: { itens: ReturnType<typeof useConta> }) => {
   const colors = useMaterialColors()
 
   return (
-    <Column
-      verticalArrangement={{ spacedBy: 2 }}
-      modifiers={[fillMaxWidth()]}
-    >
+    <Column verticalArrangement={{ spacedBy: 2 }} modifiers={[fillMaxWidth()]}>
       {itens.map(({ label, value }, i) => (
         <Surface
           key={label}

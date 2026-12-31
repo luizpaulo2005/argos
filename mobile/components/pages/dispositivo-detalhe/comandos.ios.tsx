@@ -1,9 +1,5 @@
 import { Alert, Button, Section, Text } from '@expo/ui/swift-ui'
-import {
-  disabled,
-  font,
-  foregroundStyle,
-} from '@expo/ui/swift-ui/modifiers'
+import { disabled, font, foregroundStyle } from '@expo/ui/swift-ui/modifiers'
 import type { ComponentProps } from 'react'
 
 import type { DetalheDispositivo } from '@/hooks/use-dispositivos'
