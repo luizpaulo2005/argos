@@ -1,5 +1,10 @@
 # @argos/web
 
+## 1.1.2
+### Patch Changes
+
+- Adicionar dispositivo: aviso no lugar do comando quando o endereço não é https, que o agente recusa, e lembrete de que o comando com localhost só vale na própria máquina
+
 ## 1.1.1
 ### Patch Changes
 

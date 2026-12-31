@@ -1,6 +1,6 @@
 'use client'
 
-import { Copy, Loader2 } from 'lucide-react'
+import { Copy, Loader2, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -20,15 +20,11 @@ import { useDispositivos } from '@/hooks/use-dispositivos'
 // vai parar num comando de terminal: só IP ou nome (letras, números, . e -)
 const enderecoValido = /^[a-zA-Z0-9.-]+$/
 
-// troca o host da api nos comandos, mantendo protocolo e porta
-const trocarServidor = (
-  comando: string,
-  servidor: string,
-  endereco: string,
-) => {
+// troca o host da api, mantendo protocolo e porta
+const trocarHost = (servidor: string, endereco: string) => {
   const novo = new URL(servidor)
   novo.hostname = endereco
-  return comando.replaceAll(servidor, novo.origin)
+  return novo.origin
 }
 
 type ComandoProps = {
@@ -62,6 +58,67 @@ const Comando = ({ titulo, comando }: ComandoProps) => {
   )
 }
 
+type ComandosProps = {
+  servidor: string
+  linux: string
+  windows: string
+  // identifica o endereço quando não é o padrão
+  sufixo?: string
+}
+
+// mesma regra do agente (enderecoServidor em cmd/agente/servidor.go): https, ou
+// http só na própria máquina
+const Comandos = ({ servidor, linux, windows, sufixo }: ComandosProps) => {
+  const { protocol, hostname } = new URL(servidor)
+  const local = hostname === 'localhost' || hostname === '127.0.0.1'
+
+  if (protocol !== 'https:' && !local) {
+    return (
+      <div
+        role="alert"
+        className="border-destructive/50 flex gap-3 rounded-md border p-3 text-sm"
+      >
+        <TriangleAlert className="text-destructive size-4 shrink-0 translate-y-0.5" />
+        <div className="min-w-0 space-y-2">
+          <p className="font-medium">Este endereço não aceita instalação</p>
+          <p className="text-muted-foreground">
+            O agente só se conecta por <strong>https</strong>. Por{' '}
+            <span className="font-mono break-all">{servidor}</span>, o token do
+            dispositivo passaria pela rede sem proteção.
+          </p>
+          <p className="text-muted-foreground">
+            Abra o painel pelo endereço https ou configure o{' '}
+            <span className="font-mono">API_PUBLIC_URL</span> da api com https.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {local && (
+        <p className="text-muted-foreground text-sm">
+          Este comando só funciona nesta máquina. Para outro dispositivo, use um
+          endereço https.
+        </p>
+      )}
+      <Comando
+        titulo={sufixo ? `Linux e macOS (${sufixo})` : 'Linux e macOS'}
+        comando={linux}
+      />
+      <Comando
+        titulo={
+          sufixo
+            ? `Windows (${sufixo})`
+            : 'Windows (PowerShell como administrador)'
+        }
+        comando={windows}
+      />
+    </>
+  )
+}
+
 type InstalarAgenteDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -80,7 +137,10 @@ const InstalarAgenteDialog = ({
   const hostNavegador =
     typeof window === 'undefined' ? '' : window.location.hostname
   const valor = endereco ?? (hostNavegador !== hostPadrao ? hostNavegador : '')
-  const usarOutro = !!data && enderecoValido.test(valor) && valor !== hostPadrao
+  const outroServidor =
+    data && enderecoValido.test(valor) && valor !== hostPadrao
+      ? trocarHost(data.servidor, valor)
+      : null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -99,10 +159,10 @@ const InstalarAgenteDialog = ({
 
         {data && (
           <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1">
-            <Comando titulo="Linux e macOS" comando={data.linux} />
-            <Comando
-              titulo="Windows (PowerShell como administrador)"
-              comando={data.windows}
+            <Comandos
+              servidor={data.servidor}
+              linux={data.linux}
+              windows={data.windows}
             />
 
             <Separator />
@@ -130,17 +190,13 @@ const InstalarAgenteDialog = ({
               )}
             </div>
 
-            {usarOutro && (
-              <>
-                <Comando
-                  titulo={`Linux e macOS (${valor})`}
-                  comando={trocarServidor(data.linux, data.servidor, valor)}
-                />
-                <Comando
-                  titulo={`Windows (${valor})`}
-                  comando={trocarServidor(data.windows, data.servidor, valor)}
-                />
-              </>
+            {outroServidor && (
+              <Comandos
+                servidor={outroServidor}
+                linux={data.linux.replaceAll(data.servidor, outroServidor)}
+                windows={data.windows.replaceAll(data.servidor, outroServidor)}
+                sufixo={valor}
+              />
             )}
           </div>
         )}
