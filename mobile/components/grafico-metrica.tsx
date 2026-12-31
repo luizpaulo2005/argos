@@ -2,6 +2,7 @@ import { useTheme } from 'expo-router'
 import { useState } from 'react'
 import {
   type GestureResponderEvent,
+  type LayoutChangeEvent,
   StyleSheet,
   Text,
   useColorScheme,
@@ -73,7 +74,9 @@ const GraficoMetrica = ({
   const tempos = momentos.map((momento) => new Date(momento).getTime())
   const topo =
     maximo ??
-    arredondarMaximo(Math.max(0, ...series.flatMap((s) => s.valores.map(Number))))
+    arredondarMaximo(
+      Math.max(0, ...series.flatMap((s) => s.valores.map(Number))),
+    )
   const area = { largura, altura: ALTURA, maximo: topo }
   const xs = posicoes(tempos, largura)
 
@@ -93,6 +96,8 @@ const GraficoMetrica = ({
     }
   })
 
+  const medir = ({ nativeEvent }: LayoutChangeEvent) =>
+    setLargura(Math.max(0, nativeEvent.layout.width - FOLGA * 2))
   const tocar = ({ nativeEvent }: GestureResponderEvent) =>
     setToque(nativeEvent.locationX - FOLGA)
   const soltar = () => setToque(null)
@@ -145,9 +150,7 @@ const GraficoMetrica = ({
           </View>
 
           <View
-            onLayout={({ nativeEvent }) =>
-              setLargura(Math.max(0, nativeEvent.layout.width - FOLGA * 2))
-            }
+            onLayout={medir}
             onStartShouldSetResponder={() => true}
             onResponderGrant={tocar}
             onResponderMove={tocar}
@@ -257,7 +260,13 @@ const styles = StyleSheet.create({
   titulo: { fontSize: 16, fontWeight: '600' },
   valor: { fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
   legenda: { fontSize: 12, opacity: 0.7 },
-  topo: { position: 'absolute', top: FOLGA + 2, right: FOLGA, fontSize: 11, opacity: 0.7 },
+  topo: {
+    position: 'absolute',
+    top: FOLGA + 2,
+    right: FOLGA,
+    fontSize: 11,
+    opacity: 0.7,
+  },
   vazio: { height: ALTURA, alignItems: 'center', justifyContent: 'center' },
 })
 

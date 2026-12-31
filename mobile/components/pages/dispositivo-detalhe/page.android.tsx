@@ -27,9 +27,9 @@ import {
   descreverBateria,
   descreverHardware,
   type Linha,
+  type Medidor,
   medirDiscos,
   medirTemperaturas,
-  type Medidor,
   periodos,
   resumir,
   useDispositivoDetalhe,
@@ -55,16 +55,16 @@ const LinhaMedidor = ({ nome, valor, progresso }: Medidor) => {
   const colors = useMaterialColors()
 
   return (
-    <Column
-      modifiers={[fillMaxWidth()]}
-      verticalArrangement={{ spacedBy: 6 }}
-    >
+    <Column modifiers={[fillMaxWidth()]} verticalArrangement={{ spacedBy: 6 }}>
       <Text style={{ typography: 'bodyLarge' }}>{nome}</Text>
       <LinearWavyProgressIndicator
         progress={progresso}
         modifiers={[fillMaxWidth()]}
       />
-      <Text style={{ typography: 'bodyMedium' }} color={colors.onSurfaceVariant}>
+      <Text
+        style={{ typography: 'bodyMedium' }}
+        color={colors.onSurfaceVariant}
+      >
         {valor}
       </Text>
     </Column>

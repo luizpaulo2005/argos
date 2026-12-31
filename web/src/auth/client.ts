@@ -8,6 +8,8 @@ const authClient = createAuthClient({
     // senha certa + verificação em duas etapas ligada: pede o código em /2fa
     twoFactorClient({
       onTwoFactorRedirect() {
+        // fora de componente não há useRouter
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = '/2fa'
       },
     }),

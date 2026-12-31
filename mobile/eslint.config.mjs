@@ -5,6 +5,18 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import { neostandard, resolveIgnoresFromGitignore } from 'neostandard'
 import { plugin as tseslintPlugin } from 'typescript-eslint'
 
+// expo e neostandard trazem cópias diferentes do plugin, e o ESLint recusa
+// duas com o mesmo nome: todos usam a do projeto
+const comPluginUnico = (configs) =>
+  configs.map((config) =>
+    config.plugins?.['@typescript-eslint']
+      ? {
+          ...config,
+          plugins: { ...config.plugins, '@typescript-eslint': tseslintPlugin },
+        }
+      : config,
+  )
+
 const eslintConfig = defineConfig([
   globalIgnores([
     '.expo/**',
@@ -15,12 +27,14 @@ const eslintConfig = defineConfig([
     'expo-env.d.ts',
     ...resolveIgnoresFromGitignore(),
   ]),
-  ...expoConfig,
+  ...comPluginUnico(expoConfig),
   eslint.configs.recommended,
-  ...neostandard({
-    ignores: [],
-    ts: true,
-  }),
+  ...comPluginUnico(
+    neostandard({
+      ignores: [],
+      ts: true,
+    }),
+  ),
   {
     plugins: {
       '@typescript-eslint': tseslintPlugin,

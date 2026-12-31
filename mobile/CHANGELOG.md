@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.9.3
+### Patch Changes
+
+- ESLint do app volta a rodar e erros apontados por ele corrigidos
+
 ## 0.9.2
 ### Patch Changes
 

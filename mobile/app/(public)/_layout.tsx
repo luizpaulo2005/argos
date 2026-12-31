@@ -13,4 +13,5 @@ const PublicLayout = () => {
   )
 }
 
+// eslint-disable-next-line camelcase
 export { PublicLayout as default, unstable_settings }

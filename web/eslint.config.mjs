@@ -56,7 +56,7 @@ const eslintConfig = defineConfig([
         projectService: {
           allowDefaultProject: [
             'eslint.config.mjs',
-            'ecosystem.config.js',
+            'ecosystem.config.cjs',
             'postcss.config.mjs',
           ],
         },

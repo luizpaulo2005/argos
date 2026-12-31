@@ -63,7 +63,9 @@ const useComandos = (dispositivo: DetalheDispositivo) => {
   const [confirmando, setConfirmando] = useState<Comando | null>(null)
   const envio = useMutation<void, Error, Comando>({
     mutationFn: async ({ tipo }) => {
-      await api.post(`dispositivo/${dispositivo.id}/comando`, { json: { tipo } })
+      await api.post(`dispositivo/${dispositivo.id}/comando`, {
+        json: { tipo },
+      })
     },
   })
 
@@ -74,22 +76,23 @@ const useComandos = (dispositivo: DetalheDispositivo) => {
       !(dispositivo.pessoal && confirmacao),
   )
 
-  // offline: o agente não buscaria o comando (expira em 5 min)
-  const aviso = envio.isPending
-    ? 'Enviando…'
-    : !dispositivo.online
-      ? 'Dispositivo offline: não recebe comandos.'
-      : disponiveis.length === 0
-        ? `Agente ${dispositivo.versaoAgente} não recebe comandos; atualiza sozinho em até 1h.`
-        : (envio.error?.message ??
-          (envio.isSuccess ? envio.variables.enviado : null))
+  const montarAviso = () => {
+    if (envio.isPending) return 'Enviando…'
+    // offline: o agente não buscaria o comando (expira em 5 min)
+    if (!dispositivo.online) return 'Dispositivo offline: não recebe comandos.'
+    if (disponiveis.length === 0) {
+      return `Agente ${dispositivo.versaoAgente} não recebe comandos; atualiza sozinho em até 1h.`
+    }
+    if (envio.isError) return envio.error.message
+    return envio.isSuccess ? envio.variables.enviado : null
+  }
 
   return {
     // a api barra pelo mesmo papel; isto só esconde o que não dá para usar
     ehAdmin,
     comandos: disponiveis,
     desabilitado: !dispositivo.online || envio.isPending,
-    aviso,
+    aviso: montarAviso(),
     confirmando,
     textoConfirmacao: `${dispositivo.nome} recebe o comando em até 30 segundos e mostra um aviso na tela; a ação acontece 1 minuto depois. Quem estiver usando perde o que não salvou.`,
     pedir: (comando: Comando) =>

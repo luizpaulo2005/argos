@@ -7,6 +7,7 @@ module.exports = {
       cwd: __dirname,
       // segredos do servidor (Better Auth, banco) em runtime; as NEXT_PUBLIC_*
       // já foram fixadas no build
+      // eslint-disable-next-line n/no-path-concat
       node_args: `--env-file=${__dirname}/.env.production`,
       env: {
         PORT: process.env.PORT || 4800,
