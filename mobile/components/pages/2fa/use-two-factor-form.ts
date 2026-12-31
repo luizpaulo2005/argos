@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { router } from 'expo-router'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -20,6 +21,16 @@ const useTwoFactorForm = () => {
     resolver: zodResolver(twoFactorSchema),
     defaultValues: { codigo: '', confiar: false },
   })
+
+  // o cookie two_factor nasce no login com a senha certa e dura 10 minutos: sem
+  // ele (ex.: link argos://2fa) o servidor recusa qualquer código
+  useEffect(() => {
+    const conferirLogin = async () => {
+      const cookie = await authClient.getCookie()
+      if (!cookie.includes('.two_factor=')) router.dismissTo('/sign-in')
+    }
+    conferirLogin()
+  }, [])
 
   const verificar = async ({ codigo, confiar }: TwoFactorFormData) => {
     const dados = { code: codigo, trustDevice: confiar }

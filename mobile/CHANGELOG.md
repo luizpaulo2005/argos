@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.9.1
+### Patch Changes
+
+- Verificação em duas etapas volta para o login quando aberta sem ter passado pela senha
+
 ## 0.9.0
 ### Minor Changes
 
