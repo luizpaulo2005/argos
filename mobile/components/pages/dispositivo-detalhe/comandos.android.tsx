@@ -78,7 +78,9 @@ const Comandos = ({ dispositivo }: { dispositivo: DetalheDispositivo }) => {
       {confirmando && (
         <AlertDialog onDismissRequest={cancelar}>
           <AlertDialog.Title>
-            <Text>{confirmando.confirmacao}</Text>
+            <Text style={{ typography: 'headlineSmall' }}>
+              {confirmando.confirmacao}
+            </Text>
           </AlertDialog.Title>
           <AlertDialog.Text>
             <Text>{textoConfirmacao}</Text>

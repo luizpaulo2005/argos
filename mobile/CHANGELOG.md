@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.9.2
+### Patch Changes
+
+- Título dos diálogos de confirmação no Android com o tamanho do Material 3
+
 ## 0.9.1
 ### Patch Changes
 

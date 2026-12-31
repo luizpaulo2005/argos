@@ -207,7 +207,9 @@ const Settings = () => {
       {isLogoutDialogVisible && (
         <AlertDialog onDismissRequest={() => setIsLogoutDialogVisible(false)}>
           <AlertDialog.Title>
-            <Text>Deseja sair da sua conta?</Text>
+            <Text style={{ typography: 'headlineSmall' }}>
+              Deseja sair da sua conta?
+            </Text>
           </AlertDialog.Title>
           <AlertDialog.Text>
             <Text>Você precisará entrar novamente para acessar o app.</Text>
