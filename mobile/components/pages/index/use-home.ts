@@ -1,21 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
-
+import { useAlertas } from '@/hooks/use-alertas'
 import { useDispositivos } from '@/hooks/use-dispositivos'
-import { api, type Resposta } from '@/lib/api'
-
-type Alerta = Resposta<'obter-alertas'>[number]
 
 const useHome = () => {
   const dispositivos = useDispositivos()
-  const alertas = useQuery({
-    queryKey: ['alertas', true],
-    queryFn: () =>
-      api
-        .get('alerta', { searchParams: { somenteAtivos: true } })
-        .json<Alerta[]>(),
-    // a api avalia os alertas a cada 30s
-    refetchInterval: 30_000,
-  })
+  const alertas = useAlertas(true)
 
   const online = dispositivos.data?.filter(({ online }) => online)
   const offline = dispositivos.data?.filter(({ online }) => !online)

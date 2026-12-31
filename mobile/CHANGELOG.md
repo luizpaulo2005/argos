@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.7.0
+### Minor Changes
+
+- Tela Alertas: ativos e histórico, com valor, início e resolução; tocar abre o dispositivo
+
 ## 0.6.0
 ### Minor Changes
 
