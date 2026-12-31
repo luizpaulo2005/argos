@@ -1,5 +1,11 @@
 # @argos/mobile
 
+## 0.9.4
+### Patch Changes
+
+- APK do Android pode levar a CA do Caddy embutida, sem instalar o certificado no celular
+- c3aa8c6: Mensagens de erro do login, da verificação em duas etapas e das regras voltam a aparecer, assim como o botão Salvar das regras
+
 ## 0.9.3
 ### Patch Changes
 

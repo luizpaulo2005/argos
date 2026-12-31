@@ -44,3 +44,6 @@ example
 
 # APKs de release
 /releases
+
+# CA do Caddy embutida no APK (identifica a rede interna)
+/certificates

@@ -102,6 +102,14 @@ jobs:
 
           git checkout --quiet "$TAG"
           cp "$env_producao" mobile/.env.production
+          # CA do Caddy embutida no APK; sem ela cada celular precisa instalar
+          ca=/var/www/argos/mobile/certificates/caddy-local-root.crt
+          if [ -f "$ca" ]; then
+            mkdir -p mobile/certificates
+            cp "$ca" mobile/certificates/
+          else
+            echo "::warning::$ca não existe: o APK sai sem a CA do Caddy."
+          fi
           pnpm install --frozen-lockfile --filter "@argos/mobile..."
           pnpm --filter @argos/mobile release:android
 
