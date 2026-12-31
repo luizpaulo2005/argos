@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme, type Theme } from 'expo-router'
+import type { NativeTabsProps } from 'expo-router/native-tabs'
 import { DynamicColorIOS, Platform, useColorScheme } from 'react-native'
 
 import { brand, brandDark } from '@/lib/brand'
@@ -14,4 +15,7 @@ const useAppTheme = (): Theme => {
   return { ...base, colors: { ...base.colors, primary } }
 }
 
-export { useAppTheme }
+// no iOS a barra de abas fica com o Liquid Glass do sistema
+const useBarraAbas = (): Partial<NativeTabsProps> => ({})
+
+export { useAppTheme, useBarraAbas }

@@ -1,11 +1,18 @@
 import { useTheme } from 'expo-router'
 import { NativeTabs } from 'expo-router/native-tabs'
 
+import { useBarraAbas } from '@/lib/theme'
+
 const PrivateLayout = () => {
   const { colors } = useTheme()
+  const barraAbas = useBarraAbas()
 
   return (
-    <NativeTabs tintColor={colors.primary} minimizeBehavior="onScrollDown">
+    <NativeTabs
+      tintColor={colors.primary}
+      minimizeBehavior="onScrollDown"
+      {...barraAbas}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
         <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>

@@ -51,7 +51,7 @@ const TwoFactorPage = () => {
             verticalArrangement={{ spacedBy: 12 }}
             modifiers={[fillMaxWidth()]}
           >
-            <Text style={{ typography: 'headlineMedium' }}>
+            <Text style={{ typography: 'headlineMedium', fontWeight: '700' }}>
               Verificação em duas etapas
             </Text>
             <Controller

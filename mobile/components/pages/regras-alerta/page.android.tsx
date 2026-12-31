@@ -25,6 +25,7 @@ import { ComposeHost } from '@/components/compose-host'
 import { EspacoTeclado } from '@/components/espaco-teclado'
 import { SectionCard } from '@/components/section-card'
 import type { RegraAlerta } from '@/hooks/use-alertas'
+import { brand } from '@/lib/brand'
 
 import { useRegraForm, useRegras } from './use-regras'
 
@@ -171,7 +172,7 @@ const RegraCard = ({ regra }: { regra: RegraAlerta }) => {
 }
 
 const RegrasAlertaScreen = () => {
-  const colors = useMaterialColors()
+  const colors = useMaterialColors({ seedColor: brand })
   const {
     ehAdmin,
     regras,

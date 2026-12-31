@@ -1,5 +1,10 @@
 # @argos/mobile
 
+## 0.9.0
+### Minor Changes
+
+- Android com visual Material 3 Expressive: Configurações refeita, grupos de botões, cantos maiores, barra de abas nas cores do Argos com rótulos e cabeçalho sem sombra
+
 ## 0.8.0
 ### Minor Changes
 

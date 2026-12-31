@@ -2,7 +2,7 @@ import { Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
-import { Appearance } from 'react-native'
+import { Appearance, Platform } from 'react-native'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -46,6 +46,18 @@ const RootLayoutNav = () => {
   const isAuthed =
     !!session && new Date(session.session.expiresAt) > new Date()
 
+  // Android: mesmo destaque do BarraTitulo das abas, sem sombra; o iOS fica com
+  // o cabeçalho do sistema
+  const cabecalho = Platform.OS === 'android' && {
+    headerShadowVisible: false,
+    headerStyle: { backgroundColor: theme.colors.background },
+    headerTitleStyle: {
+      color: theme.colors.primary,
+      fontSize: 24,
+      fontWeight: '700' as const,
+    },
+  }
+
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="auto" />
@@ -53,6 +65,7 @@ const RootLayoutNav = () => {
         screenOptions={{
           headerShown: false,
           contentStyle: { paddingTop: insets.top },
+          ...cabecalho,
         }}
       >
         <Stack.Protected guard={isAuthed}>

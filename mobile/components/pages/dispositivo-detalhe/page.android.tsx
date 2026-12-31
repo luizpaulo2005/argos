@@ -2,12 +2,10 @@ import {
   Box,
   Column,
   LazyColumn,
-  LinearProgressIndicator,
+  LinearWavyProgressIndicator,
   LoadingIndicator,
   PullToRefreshBox,
   RNHostView,
-  SegmentedButton,
-  SingleChoiceSegmentedButtonRow,
   Text,
   useMaterialColors,
 } from '@expo/ui/jetpack-compose'
@@ -21,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ComposeHost } from '@/components/compose-host'
 import { GraficoMetrica } from '@/components/grafico-metrica'
+import { GrupoOpcoes } from '@/components/grupo-opcoes'
 import { SectionCard } from '@/components/section-card'
 
 import { Comandos } from './comandos.android'
@@ -61,7 +60,7 @@ const LinhaMedidor = ({ nome, valor, progresso }: Medidor) => {
       verticalArrangement={{ spacedBy: 6 }}
     >
       <Text style={{ typography: 'bodyLarge' }}>{nome}</Text>
-      <LinearProgressIndicator
+      <LinearWavyProgressIndicator
         progress={progresso}
         modifiers={[fillMaxWidth()]}
       />
@@ -148,19 +147,11 @@ const DispositivoDetalheScreen = () => {
 
             <Comandos dispositivo={dispositivo} />
 
-            <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
-              {periodos.map((item) => (
-                <SegmentedButton
-                  key={item}
-                  selected={item === periodo}
-                  onClick={() => setPeriodo(item)}
-                >
-                  <SegmentedButton.Label>
-                    <Text>{item}</Text>
-                  </SegmentedButton.Label>
-                </SegmentedButton>
-              ))}
-            </SingleChoiceSegmentedButtonRow>
+            <GrupoOpcoes
+              opcoes={periodos.map((item) => ({ valor: item, titulo: item }))}
+              selecionado={periodo}
+              onChange={setPeriodo}
+            />
 
             {graficos.map((grafico) => (
               <SectionCard key={grafico.titulo}>

@@ -1,9 +1,18 @@
-import { Card, Column, Text, useMaterialColors } from '@expo/ui/jetpack-compose'
+import {
+  Column,
+  Surface,
+  Text,
+  useMaterialColors,
+} from '@expo/ui/jetpack-compose'
 import { fillMaxWidth, paddingAll } from '@expo/ui/jetpack-compose/modifiers'
+
+import { cantos } from '@/lib/cantos'
 
 // card de seção do Android (Material 3)
 // card preenchido sem sombra, como os grupos dos apps do Google; o tom fica
 // abaixo do surfaceContainerHighest dos campos de texto, que seguem visíveis
+// Surface em vez de Card: o Card do @expo/ui não aceita os cantos grandes do
+// M3 Expressive
 const SectionCard = ({
   title,
   children,
@@ -14,22 +23,26 @@ const SectionCard = ({
   const colors = useMaterialColors()
 
   return (
-    <Card
+    <Surface
       modifiers={[fillMaxWidth()]}
-      colors={{ containerColor: colors.surfaceContainer }}
+      color={colors.surfaceContainer}
+      shape={cantos(28)}
     >
       <Column
-        modifiers={[fillMaxWidth(), paddingAll(16)]}
+        modifiers={[fillMaxWidth(), paddingAll(20)]}
         verticalArrangement={{ spacedBy: 14 }}
       >
         {title && (
-          <Text style={{ typography: 'titleMedium' }} color={colors.primary}>
+          <Text
+            style={{ typography: 'titleMedium', fontWeight: '700' }}
+            color={colors.primary}
+          >
             {title}
           </Text>
         )}
         {children}
       </Column>
-    </Card>
+    </Surface>
   )
 }
 

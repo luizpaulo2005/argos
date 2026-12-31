@@ -9,8 +9,6 @@ import {
   LoadingIndicator,
   PullToRefreshBox,
   Row,
-  SegmentedButton,
-  SingleChoiceSegmentedButtonRow,
   Surface,
   Text,
   useMaterialColors,
@@ -29,6 +27,7 @@ import {
 
 import { BarraTitulo } from '@/components/barra-titulo'
 import { ComposeHost } from '@/components/compose-host'
+import { GrupoOpcoes } from '@/components/grupo-opcoes'
 import type { Alerta } from '@/hooks/use-alertas'
 import { cantos } from '@/lib/cantos'
 
@@ -48,7 +47,7 @@ const AlertaItem = ({ alerta }: { alerta: Alerta }) => {
   return (
     <Surface
       color={colors.surfaceContainer}
-      shape={cantos(12)}
+      shape={cantos(24)}
       modifiers={[fillMaxWidth(), clickable(() => abrirAlerta(alerta))]}
     >
       <Row
@@ -117,19 +116,11 @@ const AlertaScreen = () => {
             verticalArrangement={{ spacedBy: 12 }}
             contentPadding={{ start: 16, top: 8, end: 16, bottom: 16 }}
           >
-            <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
-              {filtros.map(({ valor, titulo }) => (
-                <SegmentedButton
-                  key={valor}
-                  selected={valor === filtro}
-                  onClick={() => setFiltro(valor)}
-                >
-                  <SegmentedButton.Label>
-                    <Text>{titulo}</Text>
-                  </SegmentedButton.Label>
-                </SegmentedButton>
-              ))}
-            </SingleChoiceSegmentedButtonRow>
+            <GrupoOpcoes
+              opcoes={filtros}
+              selecionado={filtro}
+              onChange={setFiltro}
+            />
             <FilledTonalButton
               onClick={abrirRegras}
               modifiers={[fillMaxWidth()]}
