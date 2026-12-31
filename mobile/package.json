@@ -58,7 +58,8 @@
     "ios": "expo run:ios",
     "lint": "eslint",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "release:android": "test -f .env.production && export NODE_ENV=production && expo prebuild --platform android --clean --no-install && cd android && ./gradlew assembleRelease && mkdir -p ../releases && cp app/build/outputs/apk/release/app-release.apk ../releases/argos-$npm_package_version.apk"
   },
   "private": true
 }

@@ -42,6 +42,72 @@ jobs:
           cd "$pasta"
           bash scripts/release.sh
 
+  # compila o APK da versão atual do mobile e anexa na release do Gitea; pula se
+  # a release ainda não existe ou já tem o APK
+  apk:
+    if: github.server_url != 'https://github.com'
+    needs: gitea
+    runs-on: self-hosted
+
+    steps:
+      # clona na pasta de trabalho do job: nunca mexe em /var/www/argos (produção)
+      - name: Build and attach APK
+        env:
+          TOKEN: ${{ secrets.GITEA_TOKEN }}
+          # sem daemon do Gradle ocupando memória depois do job
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: |
+          set -eu
+
+          # token por variável de ambiente ou stdin: não aparece no ps
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          gitea() {
+            printf 'header = "Authorization: token %s"\n' "$TOKEN" | curl -sSf -K - "$@"
+          }
+
+          git clone --quiet "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" argos
+          cd argos
+
+          versao=$(node -p "require('./mobile/package.json').version")
+          export TAG="@argos/mobile@$versao" APK="argos-$versao.apk"
+          releases="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases"
+          resposta=$(gitea "$releases?limit=50")
+          id=$(printf '%s' "$resposta" | node -e '
+            const lista = JSON.parse(require("fs").readFileSync(0, "utf8"))
+            const r = lista.find((r) => r.tag_name === process.env.TAG)
+            const temApk = r?.assets?.some((a) => a.name === process.env.APK)
+            process.stdout.write(r && !temApk ? String(r.id) : "")
+          ')
+          if [ -z "$id" ]; then
+            echo "nada a fazer: release $TAG inexistente ou já com $APK"
+            exit 0
+          fi
+
+          # EXPO_PUBLIC_* ficam fixas no bundle: o arquivo precisa existir antes
+          env_producao=/var/www/argos/mobile/.env.production
+          if [ ! -f "$env_producao" ]; then
+            echo "::error::mobile/.env.production não existe no servidor. Crie a partir do .env.example."
+            exit 1
+          fi
+          if grep -q "$(printf '\r')" "$env_producao"; then
+            echo "::error::mobile/.env.production tem quebras de linha CRLF. Converta para LF (dos2unix)."
+            exit 1
+          fi
+          if [ -z "${JAVA_HOME:-}" ] || [ -z "${ANDROID_HOME:-}" ]; then
+            echo "::error::JAVA_HOME e ANDROID_HOME precisam estar definidos no ambiente do runner."
+            exit 1
+          fi
+
+          git checkout --quiet "$TAG"
+          cp "$env_producao" mobile/.env.production
+          pnpm install --frozen-lockfile --filter "@argos/mobile..."
+          pnpm --filter @argos/mobile release:android
+
+          gitea -o /dev/null -X POST -F "attachment=@mobile/releases/$APK" "$releases/$id/assets?name=$APK"
+          echo "APK anexado: $APK"
+
   github:
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
