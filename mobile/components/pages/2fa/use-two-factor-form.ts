@@ -60,8 +60,11 @@ const useTwoFactorForm = () => {
     form.clearErrors()
   }
 
+  // sem ...form: o useForm devolve sempre o mesmo objeto, e o React Compiler
+  // guardaria a primeira cópia, com o formState congelado (erros sumiam)
   return {
-    ...form,
+    control: form.control,
+    formState: form.formState,
     backup,
     alternarBackup,
     onSubmit: form.handleSubmit(handleVerificar),

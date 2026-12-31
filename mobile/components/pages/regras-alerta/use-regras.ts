@@ -123,8 +123,11 @@ const useRegraForm = (regra: RegraAlerta) => {
     },
   ].filter(({ visivel }) => visivel)
 
+  // sem ...form: o useForm devolve sempre o mesmo objeto, e o React Compiler
+  // guardaria a primeira cópia, com o formState congelado (erros sumiam)
   return {
-    ...form,
+    control: form.control,
+    formState: form.formState,
     titulo: texto?.titulo ?? regra.tipo,
     descricao: texto?.descricao,
     campos,

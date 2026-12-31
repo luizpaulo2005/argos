@@ -45,7 +45,13 @@ const useSignInForm = () => {
     }
   }
 
-  return { ...form, onSubmit: form.handleSubmit(handleSignIn) }
+  // sem ...form: o useForm devolve sempre o mesmo objeto, e o React Compiler
+  // guardaria a primeira cópia, com o formState congelado (erros sumiam)
+  return {
+    control: form.control,
+    formState: form.formState,
+    onSubmit: form.handleSubmit(handleSignIn),
+  }
 }
 
 export { useSignInForm }
